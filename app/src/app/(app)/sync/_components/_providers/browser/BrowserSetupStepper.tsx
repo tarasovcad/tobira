@@ -4,7 +4,7 @@ import {Fragment, type ComponentType} from "react";
 
 import {cn} from "@/lib/utils";
 
-export type ChromeSetupStep = 1 | 2 | 3 | 4;
+export type ChromeSetupStep = 1 | 2 | 3 | 4 | 5;
 
 const CHROME_STEPS: {
   id: ChromeSetupStep;
@@ -34,26 +34,51 @@ const CHROME_STEPS: {
   },
   {
     id: 2,
-    label: "Connect",
+    label: "Browser",
     icon: ({className}) => (
-      <svg className={className} viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 14 14"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg">
         <path
-          fillRule="evenodd"
-          clipRule="evenodd"
-          d="M3.77124 5.32098C4.91027 4.18195 6.75699 4.18195 7.896 5.32098L8.0962 5.52115C8.57238 5.9973 8.84999 6.59872 8.92774 7.21938C8.96782 7.53905 8.74114 7.83066 8.42147 7.87067C8.1018 7.91075 7.81019 7.68407 7.77012 7.3644C7.72345 6.99194 7.55761 6.63249 7.27125 6.34613L7.07105 6.14593C6.38768 5.46252 5.27961 5.46252 4.5962 6.14593L2.64603 8.09613C1.96261 8.77951 1.96261 9.88755 2.64603 10.571L2.8462 10.7711C3.52961 11.4546 4.63765 11.4546 5.32107 10.7711L5.42113 10.6711C5.64893 10.4432 6.01825 10.4432 6.2461 10.671C6.47389 10.8988 6.47389 11.2682 6.2461 11.496L6.14606 11.5961C5.00702 12.7351 3.16026 12.7351 2.02124 11.5961L1.82107 11.3959C0.682042 10.2569 0.682036 8.4102 1.82107 7.27112L3.77124 5.32098Z"
-          fill="currentColor"
+          d="M12.25 7C12.25 9.89952 9.89952 12.25 7 12.25C4.10051 12.25 1.75 9.89952 1.75 7C1.75 4.10051 4.10051 1.75 7 1.75C9.89952 1.75 12.25 4.10051 12.25 7Z"
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeLinecap="square"
         />
         <path
+          d="M7.00016 12.25C5.87258 12.25 4.9585 9.89952 4.9585 7C4.9585 4.10051 5.87258 1.75 7.00016 1.75C8.12775 1.75 9.04183 4.10051 9.04183 7C9.04183 9.89952 8.12775 12.25 7.00016 12.25Z"
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeLinecap="square"
+        />
+        <path d="M12.25 7H1.75" stroke="currentColor" strokeWidth="1.3" strokeLinecap="square" />
+      </svg>
+    ),
+  },
+  {
+    id: 3,
+    label: "Content",
+    icon: ({className}) => (
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 14 14"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg">
+        <path
           fillRule="evenodd"
           clipRule="evenodd"
-          d="M7.85466 2.98766C8.99368 1.84864 10.8405 1.84864 11.9795 2.98766L12.1796 3.18783C13.3187 4.32686 13.3187 6.1736 12.1796 7.31262L10.2295 9.26282C9.09045 10.4018 7.24368 10.4018 6.10466 9.26276L5.90452 9.06262C5.42834 8.58645 5.1507 7.98509 5.07294 7.36442C5.0329 7.04475 5.25958 6.75314 5.57925 6.71307C5.89892 6.67305 6.19053 6.89974 6.23055 7.2194C6.27721 7.59186 6.44305 7.95125 6.72947 8.23767L6.92961 8.43781C7.61305 9.12125 8.72109 9.12125 9.40452 8.43781L11.3547 6.48767C12.0381 5.80425 12.0381 4.69621 11.3547 4.01279L11.1545 3.81263C10.4711 3.12922 9.36311 3.1292 8.67967 3.81257C8.67973 3.81255 8.67967 3.81258 8.67967 3.81257L8.57963 3.91265C8.35184 4.14049 7.98253 4.14053 7.75468 3.91276C7.52683 3.68498 7.52677 3.31564 7.75456 3.0878L7.85466 2.98766Z"
+          d="M10.2085 1.16666C11.0139 1.16666 11.6668 1.81958 11.6668 2.62499V11.6667C11.6668 12.311 11.1445 12.8333 10.5002 12.8333H3.93766C3.05171 12.8333 2.3335 12.1151 2.3335 11.2292V3.49999C2.3335 2.21132 3.37816 1.16666 4.66683 1.16666H10.2085ZM3.93766 10.7917C3.69604 10.7917 3.50016 10.9875 3.50016 11.2292C3.50016 11.4708 3.69604 11.6667 3.93766 11.6667H10.5002V10.7917H3.93766ZM3.93766 8.74999C3.69604 8.74999 3.50016 8.94587 3.50016 9.18749C3.50016 9.42911 3.69604 9.62499 3.93766 9.62499H10.5002V8.74999H3.93766ZM5.25016 3.49999C4.928 3.49999 4.66683 3.76116 4.66683 4.08332C4.66683 4.40549 4.928 4.66666 5.25016 4.66666H8.75016C9.07234 4.66666 9.3335 4.40549 9.3335 4.08332C9.3335 3.76116 9.07234 3.49999 8.75016 3.49999H5.25016Z"
           fill="currentColor"
         />
       </svg>
     ),
   },
   {
-    id: 3,
+    id: 4,
     label: "Preferences",
     icon: ({className}) => (
       <svg className={className} viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -69,7 +94,7 @@ const CHROME_STEPS: {
     ),
   },
   {
-    id: 4,
+    id: 5,
     label: "Review",
     icon: ({className}) => (
       <svg className={className} viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -86,7 +111,7 @@ const CHROME_STEPS: {
 
 export function ChromeSetupStepper({currentStep}: {currentStep: ChromeSetupStep}) {
   return (
-    <div className="flex w-full items-center px-6 py-4">
+    <div className="flex w-full items-center px-4 py-4 sm:px-6">
       {CHROME_STEPS.map((step, index) => {
         const isCompleted = step.id < currentStep;
         const isActive = step.id === currentStep;
@@ -135,7 +160,7 @@ export function ChromeSetupStepper({currentStep}: {currentStep: ChromeSetupStep}
               </span>
             </div>
             {!isLast && (
-              <div className="relative mx-3 mb-5 h-px flex-1">
+              <div className="relative mx-1.5 mb-5 h-px flex-1 sm:mx-2.5">
                 <div className="bg-border absolute inset-0 rounded-full" />
                 <div
                   className={cn(

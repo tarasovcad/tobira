@@ -2,7 +2,7 @@ import type {ComponentType, SVGProps} from "react";
 
 const IMPORTED_ITEMS = [
   "Bookmarks and their folder organization",
-  "Chrome Reading List items",
+  "Reading List items",
   "Open and pinned tabs you choose to include",
   "Tab groups",
 ];
@@ -10,7 +10,7 @@ const IMPORTED_ITEMS = [
 const PRIVACY_ITEMS = [
   "Uses browser access only for the categories you enable",
   "Does not import passwords, downloads, page content, or general browsing history",
-  "Does not modify or delete your Chrome bookmarks",
+  "Does not modify or delete your browser bookmarks",
   "Access can be removed at any time by disconnecting the extension",
 ];
 
@@ -84,13 +84,13 @@ export function ChromeAboutStep() {
   return (
     <>
       <p className="text-secondary px-6 text-sm leading-relaxed">
-        Connect the Chrome profile that contains the bookmarks you want to import, then choose which
-        folders and optional browser content to include. Import once or keep selected folders
-        updated automatically.
+        Connect the browser profile that contains the bookmarks you want to import. Tobira checks
+        what your browser supports, then lets you choose which folders and optional content to
+        include. Import once or keep selected folders updated automatically.
       </p>
       <div className="border-border border-t" />
       <ChromeInfoSection
-        title="Chrome content you can sync"
+        title="Browser content you can sync"
         items={IMPORTED_ITEMS}
         icon={ChromeImportCheckIcon}
         iconClassName=""

@@ -1,7 +1,7 @@
 import {db} from "@/db";
 import {syncConnections, syncItems} from "@/db/schema";
 import {and, asc, count, eq, ne} from "drizzle-orm";
-import {PROVIDERS} from "../_lib/sync-providers";
+import {getProviderByName} from "../_lib/sync-providers";
 import {
   ConnectedAccountsSection,
   type ConnectedAccount,
@@ -158,8 +158,9 @@ export const ConnectedAccountsDataWrapper = async ({userId}: {userId: string}) =
 };
 
 function getProviderMeta(provider: string): {name: string} {
-  const match = PROVIDERS.find((p) => p.name.toLowerCase() === provider.toLowerCase());
-  return {name: match?.name ?? provider};
+  const match = getProviderByName(provider);
+  const isAlias = match?.aliases?.some((alias) => alias.toLowerCase() === provider.toLowerCase());
+  return {name: isAlias ? provider : (match?.name ?? provider)};
 }
 
 function mapConnectionMode(mode: string): ConnectionMode {

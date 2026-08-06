@@ -23,6 +23,7 @@ export type TobiraToastMessage = {
 
 export type TobiraRuntimeMessage =
   | { type: "TOBIRA_GET_CONNECTION_STATE" }
+  | { type: "TOBIRA_VERIFY_CONNECTION" }
   | { type: "START_TOBIRA_PAIRING" }
   | { type: "TOBIRA_OPEN_PAIRING" }
   | { type: "PAIRING_APPROVED"; code: string }

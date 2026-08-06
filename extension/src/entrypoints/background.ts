@@ -406,6 +406,9 @@ async function handleBackgroundMessage(
   if (type === "TOBIRA_GET_CONNECTION_STATE") {
     return tobiraConnectionManager.getState();
   }
+  if (type === "TOBIRA_VERIFY_CONNECTION") {
+    return tobiraConnectionManager.verifyConnection();
+  }
   if (type === "START_TOBIRA_PAIRING") {
     return tobiraConnectionManager.startPairing();
   }

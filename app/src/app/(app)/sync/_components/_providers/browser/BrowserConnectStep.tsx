@@ -3,10 +3,9 @@
 import {type ComponentType} from "react";
 
 import {InfoTooltip} from "@/components/ui/app/info-tooltip";
-import {Button} from "@/components/ui/coss/button";
 import {cn} from "@/lib/utils";
 import {SyncModeTooltipContent, type SyncMode} from "../../SyncModeTooltipContent";
-import {useChromeSetupStore, type ChromeSourceId} from "./use-chrome-setup-store";
+import {useChromeSetupStore, type ChromeSourceId} from "./use-browser-setup-store";
 
 interface ChromeSource {
   id: ChromeSourceId;
@@ -165,12 +164,6 @@ const AUTO_SYNC_SOURCES: ChromeSource[] = [
   },
 ];
 
-const EXTENSION_CONNECTION_STEPS = [
-  "Install the Tobira extension from the Chrome Web Store",
-  "Open the Chrome profile that contains the content you want to import",
-  "Click verify - Tobira confirms browser access without moving any data",
-];
-
 function SourceSection({
   title,
   mode,
@@ -249,11 +242,16 @@ export function ChromeConnectStep() {
   const setSelectedSource = useChromeSetupStore((state) => state.setSelectedSource);
 
   return (
-    <div className="flex flex-col px-6 pb-2">
+    <>
+      <p className="text-secondary px-6 text-sm leading-relaxed">
+        Select what you want to bring into Tobira and whether it should import once or stay in sync.
+      </p>
+      <div className="border-border border-t" />
+
       <div
-        className="flex flex-col gap-6"
+        className="flex flex-col gap-6 px-6 pb-2"
         role="radiogroup"
-        aria-label="Choose Chrome content to connect">
+        aria-label="Choose browser content to connect">
         <SourceSection
           title="Import once"
           mode="once"
@@ -270,45 +268,6 @@ export function ChromeConnectStep() {
           onSelectionChange={setSelectedSource}
         />
       </div>
-
-      <div className="pt-7 pb-5">
-        <div className="mb-3">
-          {EXTENSION_CONNECTION_STEPS.map((step, index) => (
-            <div key={step} className="flex items-start gap-4">
-              <div className="flex flex-col items-center self-stretch">
-                <div className="bg-highlight flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] leading-none font-semibold text-white">
-                  {index + 1}
-                </div>
-                {index < EXTENSION_CONNECTION_STEPS.length - 1 ? (
-                  <div className="bg-border my-1 min-h-4 w-px flex-1" />
-                ) : null}
-              </div>
-              <p
-                className={cn(
-                  "text-secondary -mt-0.5 text-sm",
-                  index < EXTENSION_CONNECTION_STEPS.length - 1 && "pb-3",
-                )}>
-                {step}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        <Button type="button" size="default" variant="default" className="mt-2 w-full">
-          Verify connection
-        </Button>
-
-        <p className="text-muted-foreground mt-3 text-center text-sm">
-          Don&apos;t have the extension?{" "}
-          <Button
-            type="button"
-            size="sm"
-            variant="link"
-            className="text-foreground px-0 underline underline-offset-2 transition-opacity hover:opacity-70">
-            Download it here
-          </Button>
-        </p>
-      </div>
-    </div>
+    </>
   );
 }

@@ -46,6 +46,37 @@ export default defineContentScript({
         return;
       }
 
+      if (
+        event.data.type === "TOBIRA_EXTENSION_VERIFY_CONNECTION" &&
+        typeof event.data.requestId === "string"
+      ) {
+        const requestId = event.data.requestId;
+
+        void browser.runtime
+          .sendMessage({type: "TOBIRA_VERIFY_CONNECTION"})
+          .then((payload) => {
+            window.postMessage(
+              {
+                type: "TOBIRA_EXTENSION_CONNECTION_RESULT",
+                requestId,
+                payload,
+              },
+              TOBIRA_APP_ORIGIN,
+            );
+          })
+          .catch(() => {
+            window.postMessage(
+              {
+                type: "TOBIRA_EXTENSION_CONNECTION_RESULT",
+                requestId,
+                payload: null,
+              },
+              TOBIRA_APP_ORIGIN,
+            );
+          });
+        return;
+      }
+
       if (event.data.type !== "TOBIRA_EXTENSION_FETCH_X_USER") return;
 
       void browser.runtime

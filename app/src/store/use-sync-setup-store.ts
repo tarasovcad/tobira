@@ -2,7 +2,7 @@ import {create} from "zustand";
 
 interface Provider {
   name: string;
-  image: string;
+  image: string[];
   description: string;
   types: string[];
   color: string;

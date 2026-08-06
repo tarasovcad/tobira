@@ -15,6 +15,7 @@ function providerMatchesQuery(provider: Provider, rawQuery: string): boolean {
   const q = rawQuery.trim().toLowerCase();
   if (!q) return true;
   if (provider.name.toLowerCase().includes(q)) return true;
+  if (provider.aliases?.some((alias) => alias.toLowerCase().includes(q))) return true;
   if (provider.description.toLowerCase().includes(q)) return true;
   return provider.types.some((t) => t.toLowerCase().includes(q));
 }
@@ -23,12 +24,12 @@ export function ProvidersSection() {
   const [providersCollapsed, setProvidersCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const {allProviders, socialProviders, browserProviders} = useMemo(() => {
+  const {allProviders, socialProviders} = useMemo(() => {
     const filtered = PROVIDERS.filter((p) => providerMatchesQuery(p, searchQuery));
+
     return {
       allProviders: filtered,
       socialProviders: filtered.filter((p) => p.category === "social"),
-      browserProviders: filtered.filter((p) => p.category === "browsers"),
     };
   }, [searchQuery]);
 
@@ -91,9 +92,6 @@ export function ProvidersSection() {
                 <TabsTab value="social" className="hit-area-2">
                   Social
                 </TabsTab>
-                <TabsTab value="browsers" className="hit-area-2">
-                  Browsers
-                </TabsTab>
                 <TabsTab value="coming-soon" className="hit-area-2">
                   Coming soon
                 </TabsTab>
@@ -151,19 +149,6 @@ export function ProvidersSection() {
                 </div>
               )}
             </TabsPanel>
-            <TabsPanel value="browsers">
-              {browserProviders.length === 0 ? (
-                <p className="text-muted-foreground mt-4 py-8 text-center text-sm">
-                  No browser providers match &ldquo;{searchQuery.trim()}&rdquo;
-                </p>
-              ) : (
-                <div className="mt-4 grid grid-cols-2 gap-4">
-                  {browserProviders.map((provider) => (
-                    <ProviderCard key={provider.name} provider={provider} />
-                  ))}
-                </div>
-              )}
-            </TabsPanel>
             <TabsPanel value="coming-soon">
               <div className="py-8 text-center">
                 <h3 className="text-foreground text-base font-[550]">More coming soon</h3>
@@ -189,24 +174,31 @@ export function ProvidersSection() {
   );
 }
 
-function ProviderCard({provider}: {provider: Provider}) {
+function ProviderCard({provider, className}: {provider: Provider; className?: string}) {
   const openSyncSetup = useSyncSetupStore((state) => state.open);
-  const hasSetup = provider.name === "X" || provider.name === "Chrome";
+  const hasSetup = provider.name === "X" || provider.name === "Browser";
+  const setupProvider = provider.name === "Browser" ? {...provider, name: "Chrome"} : provider;
 
   return (
     <div
-      className="border-border text-card-foreground relative flex w-full flex-col gap-4 rounded-lg border p-4"
+      className={cn(
+        "border-border text-card-foreground relative flex w-full flex-col gap-4 rounded-lg border p-4",
+        className,
+      )}
       style={{
         background: `radial-gradient(ellipse at 120% -20%, ${provider.color}12 0%, transparent 55%), var(--card)`,
       }}>
-      <div className="flex items-start justify-between">
-        <Image
-          src={provider.image}
-          alt={provider.name}
-          width={25}
-          height={25}
-          className={cn(provider.invertOnDark && "dark:invert")}
-        />
+      <div className="flex items-center gap-2.5" aria-label={`${provider.name} icons`}>
+        {provider.image.map((image, index) => (
+          <Image
+            key={`${provider.name}-${image}`}
+            src={image}
+            alt={provider.aliases?.at(index) ?? provider.name}
+            width={25}
+            height={25}
+            className={cn(provider.invertOnDark && "dark:invert")}
+          />
+        ))}
       </div>
 
       <div className="flex flex-1 flex-col gap-1">
@@ -223,7 +215,7 @@ function ProviderCard({provider}: {provider: Provider}) {
           size="default"
           className="group w-full"
           disabled={!hasSetup}
-          onClick={() => openSyncSetup(provider)}>
+          onClick={() => openSyncSetup(setupProvider)}>
           {hasSetup ? "Connect" : "Coming soon"}
           {hasSetup ? (
             <ArrowUpRightIcon

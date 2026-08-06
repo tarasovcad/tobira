@@ -1,7 +1,7 @@
 import {db} from "@/db";
 import {syncConnections, syncRuns} from "@/db/schema";
 import {desc, eq} from "drizzle-orm";
-import {PROVIDERS} from "../_lib/sync-providers";
+import {getProviderByName} from "../_lib/sync-providers";
 import {
   SyncActivitySection,
   type SyncActivityItem,
@@ -70,8 +70,12 @@ export const SyncActivityDataWrapper = async ({userId}: {userId: string}) => {
 };
 
 function getProviderMeta(provider: string): {name: string; color: string} {
-  const match = PROVIDERS.find((p) => p.name.toLowerCase() === provider.toLowerCase());
-  return {name: match?.name ?? provider, color: match?.color ?? "#888888"};
+  const match = getProviderByName(provider);
+  const isAlias = match?.aliases?.some((alias) => alias.toLowerCase() === provider.toLowerCase());
+  return {
+    name: isAlias ? provider : (match?.name ?? provider),
+    color: match?.color ?? "#888888",
+  };
 }
 
 function mapRunStatus(status: string): SyncActivityStatus {

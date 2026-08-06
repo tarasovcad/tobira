@@ -1,8 +1,9 @@
 export type Provider = {
   name: string;
-  image: string;
+  image: string[];
   description: string;
   invertOnDark?: boolean;
+  aliases?: string[];
   types: string[];
   color: string;
   category: "social" | "browsers" | "media" | "reading" | "coming-soon";
@@ -11,7 +12,7 @@ export type Provider = {
 export const PROVIDERS = [
   {
     name: "X",
-    image: "/socials/x.svg",
+    image: ["/socials/x.svg"],
     invertOnDark: true,
     description: "Import saved posts, links, and media you want to keep organized in Tobira.",
     types: ["Social", "Bookmarks", "Media"],
@@ -19,8 +20,23 @@ export const PROVIDERS = [
     color: "#000000",
   },
   {
+    name: "Browser",
+    image: [
+      "/socials/chrome.svg",
+      "/socials/arc.svg",
+      "/socials/dia.png",
+      "/socials/firefox.svg",
+      "/socials/safari.svg",
+    ],
+    aliases: ["Chrome", "Arc", "Dia", "Firefox", "Safari"],
+    description: "Import bookmarks, tabs, and reading lists from your favorite browser.",
+    types: ["Browsers", "Bookmarks", "Tabs", "Reading"],
+    category: "browsers",
+    color: "#4285F4",
+  },
+  {
     name: "Reddit",
-    image: "/socials/reddit.svg",
+    image: ["/socials/reddit.svg"],
     description: "Bring in saved posts, image threads, and useful links from your account.",
     types: ["Social", "Bookmarks", "Media"],
     category: "social",
@@ -28,39 +44,15 @@ export const PROVIDERS = [
   },
   {
     name: "Dribbble",
-    image: "/socials/dribbble.svg",
+    image: ["/socials/dribbble.svg"],
     description: "Import liked or saved shots into your media and inspiration collections.",
     types: ["Media", "Design", "Inspiration"],
     category: "social",
     color: "#EA4C89",
   },
   {
-    name: "Chrome",
-    image: "/socials/chrome.svg",
-    description: "Import bookmark folders and saved links from your Chrome browser.",
-    types: ["Browsers", "Bookmarks", "Links"],
-    category: "browsers",
-    color: "#4285F4",
-  },
-  {
-    name: "Arc",
-    image: "/socials/arc.svg",
-    description: "Bring over saved tabs, pinned spaces, and browsing sessions.",
-    types: ["Browsers", "Tabs", "Reading"],
-    category: "browsers",
-    color: "#8B5CF6",
-  },
-  {
-    name: "Dia",
-    image: "/socials/dia.png",
-    description: "Import saved tabs and reading flows from Dia for quick capture into Tobira.",
-    types: ["Browsers", "Tabs", "Reading"],
-    category: "browsers",
-    color: "#06B6D4",
-  },
-  {
     name: "Pinterest",
-    image: "/socials/pinterest.svg",
+    image: ["/socials/pinterest.svg"],
     description: "Sync boards and saved pins into media-first collections inside Tobira.",
     types: ["Media", "Inspiration", "Social"],
     category: "social",
@@ -68,26 +60,31 @@ export const PROVIDERS = [
   },
   {
     name: "YouTube",
-    image: "/socials/youtube.svg",
+    image: ["/socials/youtube.svg"],
     description: "Import watch-later videos, playlists, and saved references.",
     types: ["Media", "Video", "Bookmarks"],
     category: "media",
     color: "#FF0000",
   },
-  {
-    name: "Firefox",
-    image: "/socials/firefox.svg",
-    description: "Import bookmarks and reading-list style saves from Firefox.",
-    types: ["Browsers", "Bookmarks", "Reading"],
-    category: "browsers",
-    color: "#FF7139",
-  },
-  {
-    name: "Safari",
-    image: "/socials/safari.svg",
-    description: "Bring bookmarks and reading list items from Safari into Tobira.",
-    types: ["Browsers", "Bookmarks", "Reading"],
-    category: "browsers",
-    color: "#006CFF",
-  },
 ] satisfies Provider[];
+
+export function getProviderByName(name: string): Provider | null {
+  const normalizedName = name.trim().toLowerCase();
+
+  return (
+    PROVIDERS.find((provider) =>
+      [provider.name, ...(provider.aliases ?? [])].some(
+        (candidate) => candidate.toLowerCase() === normalizedName,
+      ),
+    ) ?? null
+  );
+}
+
+export function getProviderImage(provider: Provider, name?: string): string | null {
+  const normalizedName = name?.trim().toLowerCase();
+  const aliasIndex = normalizedName
+    ? provider.aliases?.findIndex((alias) => alias.toLowerCase() === normalizedName)
+    : -1;
+
+  return provider.image[aliasIndex !== undefined && aliasIndex >= 0 ? aliasIndex : 0] ?? null;
+}

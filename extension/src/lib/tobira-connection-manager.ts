@@ -56,6 +56,16 @@ export class TobiraConnectionManager {
     return response;
   }
 
+  async verifyConnection(): Promise<TobiraRuntimeResponse> {
+    const snapshot = await this.getAuthSnapshot();
+
+    if (snapshot.auth?.kind !== "connected") {
+      return toRuntimeResponse(snapshot.auth);
+    }
+
+    return this.reconcileConnection(snapshot.auth.connection.apiKeyId);
+  }
+
   startPairing(): Promise<TobiraRuntimeResponse> {
     return this.runSingleFlight("start-pairing", async () => {
       const response = await this.startPairingInternal();

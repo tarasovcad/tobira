@@ -15,7 +15,7 @@ import {
 import {Button} from "@/components/ui/coss/button";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/coss/input-group";
 import {Tabs, TabsList, TabsTab} from "@/components/ui/coss/tabs";
-import {PROVIDERS} from "../_lib/sync-providers";
+import {getProviderByName, getProviderImage} from "../_lib/sync-providers";
 
 export type SyncActivityStatus = "success" | "running" | "warning" | "error";
 type SyncActivityTag = "all" | "success" | "error" | "warning" | "info";
@@ -143,10 +143,11 @@ function getSyncActivityDayLabel(time: string) {
 function getProviderIcon(provider: string): {src: string; invertOnDark?: boolean} | null {
   const p = provider.trim().toLowerCase();
 
-  const match = PROVIDERS.find((x) => x.name.trim().toLowerCase() === p);
+  const match = getProviderByName(p);
   if (!match) return null;
 
-  return {src: match.image, invertOnDark: match.invertOnDark};
+  const image = getProviderImage(match, provider);
+  return image ? {src: image, invertOnDark: match.invertOnDark} : null;
 }
 
 function matchesSyncTag(item: SyncActivityItem, tag: SyncActivityTag) {

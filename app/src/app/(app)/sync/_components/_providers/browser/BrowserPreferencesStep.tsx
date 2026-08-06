@@ -19,14 +19,14 @@ import {Select, SelectItem, SelectPopup, SelectTrigger} from "@/components/ui/co
 import {ScrollArea} from "@/components/ui/coss/scroll-area";
 import {Switch} from "@/components/ui/app/switch";
 import {cn} from "@/lib/utils";
-import {ChromeFolderListLoading} from "./ChromeFolderListLoading";
+import {ChromeFolderListLoading} from "./BrowserFolderListLoading";
 import {
   isChromeAutoSyncSource,
   isChromeBookmarksSource,
   useChromeSetupStore,
   type DeletedItemBehavior,
   type FolderOrganization,
-} from "./use-chrome-setup-store";
+} from "./use-browser-setup-store";
 
 export interface ChromeFolder {
   id: string;

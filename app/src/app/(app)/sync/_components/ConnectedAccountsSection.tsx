@@ -12,7 +12,7 @@ import {Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator} from "@/component
 import {Tabs, TabsList, TabsTab} from "@/components/ui/coss/tabs";
 import {Tooltip, TooltipPopup, TooltipProvider, TooltipTrigger} from "@/components/ui/coss/tooltip";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/coss/input-group";
-import {PROVIDERS} from "../_lib/sync-providers";
+import {getProviderByName, getProviderImage} from "../_lib/sync-providers";
 import {syncModeLabel, SyncModeTooltipContent, type SyncMode} from "./SyncModeTooltipContent";
 
 export type ConnectionMode = SyncMode;
@@ -28,7 +28,7 @@ export type ConnectedAccount = {
 };
 
 function getProviderData(name: string) {
-  return PROVIDERS.find((p) => p.name.trim().toLowerCase() === name.trim().toLowerCase()) ?? null;
+  return getProviderByName(name);
 }
 
 function matchesAccountFilter(account: ConnectedAccount, filter: AccountModeFilter) {
@@ -189,6 +189,7 @@ export function ConnectedAccountsSection({initialAccounts}: {initialAccounts: Co
 
 function ConnectedAccountRow({account}: {account: ConnectedAccount}) {
   const providerData = getProviderData(account.provider);
+  const providerImage = providerData ? getProviderImage(providerData, account.provider) : null;
   const isAutoSync = account.mode === "automatic";
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -200,9 +201,9 @@ function ConnectedAccountRow({account}: {account: ConnectedAccount}) {
         aria-label={`View ${account.provider} ${account.account}`}
       />
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        {providerData ? (
+        {providerData && providerImage ? (
           <Image
-            src={providerData.image}
+            src={providerImage}
             alt={account.provider}
             width={20}
             height={20}

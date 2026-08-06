@@ -18,8 +18,8 @@ import {
   type ChromeSourceId,
   type DeletedItemBehavior,
   type FolderOrganization,
-} from "./use-chrome-setup-store";
-import {MOCK_CHROME_FOLDERS} from "./ChromePreferencesStep";
+} from "./use-browser-setup-store";
+import {MOCK_CHROME_FOLDERS} from "./BrowserPreferencesStep";
 
 const SOURCES: {id: ChromeSourceId; label: string; mode: "Import once" | "Auto sync"}[] = [
   {id: "import-bookmarks", label: "Bookmarks", mode: "Import once"},

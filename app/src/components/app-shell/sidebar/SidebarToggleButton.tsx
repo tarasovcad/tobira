@@ -2,9 +2,6 @@
 
 import {cn} from "@/lib/utils";
 import {useSidebarStore} from "@/store/use-sidebar-store";
-import {Tooltip, TooltipPopup, TooltipTrigger} from "@/components/ui/coss/tooltip";
-import {Kbd, KbdGroup} from "@/components/ui/coss/kbd";
-import {CommandIcon} from "lucide-react";
 
 export function SidebarToggleButton({
   isCollapsed,
@@ -60,29 +57,8 @@ export function SidebarToggleButton({
   }
 
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <button
-            type="button"
-            onClick={toggleSidebar}
-            aria-label={label}
-            className={buttonClassName}
-          />
-        }>
-        {icon}
-      </TooltipTrigger>
-      <TooltipPopup side="right" align="center" sideOffset={6} size="md">
-        <span className="flex items-center gap-2">
-          <span>{label}</span>
-          <KbdGroup aria-label="Command B">
-            <Kbd>
-              <CommandIcon aria-hidden="true" />
-            </Kbd>
-            <Kbd>B</Kbd>
-          </KbdGroup>
-        </span>
-      </TooltipPopup>
-    </Tooltip>
+    <button type="button" onClick={toggleSidebar} aria-label={label} className={buttonClassName}>
+      {icon}
+    </button>
   );
 }

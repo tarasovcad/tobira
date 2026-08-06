@@ -13,21 +13,23 @@ import {
   SheetTitle,
 } from "@/components/ui/coss/sheet";
 import {useSyncSetupStore} from "@/store/use-sync-setup-store";
-import {ChromeAboutStep} from "./ChromeAboutStep";
-import {ChromeConnectStep} from "./ChromeConnectStep";
-import {ChromePreferencesStep} from "./ChromePreferencesStep";
-import {ChromeReviewStep} from "./ChromeReviewStep";
-import {ChromeSetupStepper, type ChromeSetupStep} from "./ChromeSetupStepper";
-import {useChromeSetupStore} from "./use-chrome-setup-store";
+import {ChromeAboutStep} from "./BrowserAboutStep";
+import {BrowserStep} from "./BrowserStep";
+import {ChromeConnectStep} from "./BrowserConnectStep";
+import {ChromePreferencesStep} from "./BrowserPreferencesStep";
+import {ChromeReviewStep} from "./BrowserReviewStep";
+import {ChromeSetupStepper, type ChromeSetupStep} from "./BrowserSetupStepper";
+import {useChromeSetupStore} from "./use-browser-setup-store";
 
-const BACK_BUTTON_TEXT = ["Cancel", "Back", "Back", "Back"];
-const NEXT_BUTTON_TEXT = ["Connect", "Next", "Next", "Finish"];
+const BACK_BUTTON_TEXT = ["Cancel", "Back", "Back", "Back", "Back"];
+const NEXT_BUTTON_TEXT = ["Connect", "Next", "Next", "Next", "Finish"];
 const RESET_DELAY_MS = 350;
 
 export function ChromeSyncSetupSheet({userId}: {userId?: string | null}) {
   const isOpen = useSyncSetupStore((state) => state.isOpen && state.provider?.name === "Chrome");
   const setIsOpen = useSyncSetupStore((state) => state.setIsOpen);
   const resetChromeSetup = useChromeSetupStore((state) => state.reset);
+  const connectionStatus = useChromeSetupStore((state) => state.connectionStatus);
   const [currentStep, setCurrentStep] = useState<ChromeSetupStep>(1);
   const resetTimeoutRef = useRef<number | null>(null);
 
@@ -57,7 +59,9 @@ export function ChromeSyncSetupSheet({userId}: {userId?: string | null}) {
   };
 
   const handleNext = () => {
-    if (currentStep === 4) {
+    if (currentStep === 2 && connectionStatus !== "verified") return;
+
+    if (currentStep === 5) {
       handleOpenChange(false);
       return;
     }
@@ -69,23 +73,27 @@ export function ChromeSyncSetupSheet({userId}: {userId?: string | null}) {
     <Sheet open={isOpen} onOpenChange={handleOpenChange}>
       <SheetPopup>
         <SheetHeader className="border-border border-b">
-          <SheetTitle>Chrome setup</SheetTitle>
-          <SheetDescription>Step {currentStep} of 4</SheetDescription>
+          <SheetTitle>Browser setup</SheetTitle>
+          <SheetDescription>Step {currentStep} of 5</SheetDescription>
         </SheetHeader>
         <SheetPanel className="flex flex-col gap-6 p-0">
           <div className="border-border border-b">
             <ChromeSetupStepper currentStep={currentStep} />
           </div>
           {currentStep === 1 ? <ChromeAboutStep /> : null}
-          {currentStep === 2 ? <ChromeConnectStep /> : null}
-          {currentStep === 3 ? <ChromePreferencesStep userId={userId} /> : null}
-          {currentStep === 4 ? <ChromeReviewStep userId={userId} /> : null}
+          {currentStep === 2 ? <BrowserStep userId={userId} /> : null}
+          {currentStep === 3 ? <ChromeConnectStep /> : null}
+          {currentStep === 4 ? <ChromePreferencesStep userId={userId} /> : null}
+          {currentStep === 5 ? <ChromeReviewStep userId={userId} /> : null}
         </SheetPanel>
         <SheetFooter>
           <Button type="button" variant="ghost" onClick={handleBack}>
             {BACK_BUTTON_TEXT[currentStep - 1]}
           </Button>
-          <Button type="button" onClick={handleNext}>
+          <Button
+            type="button"
+            disabled={currentStep === 2 && connectionStatus !== "verified"}
+            onClick={handleNext}>
             {NEXT_BUTTON_TEXT[currentStep - 1]}
           </Button>
         </SheetFooter>
