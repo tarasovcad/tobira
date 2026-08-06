@@ -1,7 +1,6 @@
 "use client";
 
 import {Accordion as AccordionPrimitive} from "@base-ui/react/accordion";
-import {ChevronDownIcon} from "lucide-react";
 import type React from "react";
 import {cn} from "@/lib/utils";
 
@@ -37,10 +36,19 @@ export function AccordionTrigger({
         data-slot="accordion-trigger"
         {...props}>
         {children}
-        <ChevronDownIcon
-          className="pointer-events-none size-4 shrink-0 translate-y-0.5 opacity-80 transition-transform duration-200 ease-in-out"
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          className="pointer-events-none size-4 shrink-0 opacity-80 transition-transform duration-200 ease-in-out"
+          fill="none"
           data-slot="accordion-indicator"
-        />
+          xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M12.4717 6.80473C12.7321 6.5444 12.7321 6.1224 12.4717 5.862C12.2114 5.60167 11.7894 5.60167 11.529 5.862L8.00039 9.39067L4.47173 5.862C4.21139 5.60167 3.78939 5.60167 3.52899 5.862C3.26866 6.1224 3.26866 6.5444 3.52899 6.80473L7.52899 10.8047C7.78939 11.0651 8.21139 11.0651 8.47173 10.8047L12.4717 6.80473Z"
+            fill="currentColor"
+          />
+        </svg>
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );

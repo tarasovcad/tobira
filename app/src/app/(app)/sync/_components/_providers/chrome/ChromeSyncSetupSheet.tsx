@@ -1,6 +1,6 @@
 "use client";
 
-import {useState} from "react";
+import {useRef, useState} from "react";
 
 import {Button} from "@/components/ui/coss/button";
 import {
@@ -16,23 +16,34 @@ import {useSyncSetupStore} from "@/store/use-sync-setup-store";
 import {ChromeAboutStep} from "./ChromeAboutStep";
 import {ChromeConnectStep} from "./ChromeConnectStep";
 import {ChromePreferencesStep} from "./ChromePreferencesStep";
+import {ChromeReviewStep} from "./ChromeReviewStep";
 import {ChromeSetupStepper, type ChromeSetupStep} from "./ChromeSetupStepper";
 import {useChromeSetupStore} from "./use-chrome-setup-store";
 
 const BACK_BUTTON_TEXT = ["Cancel", "Back", "Back", "Back"];
 const NEXT_BUTTON_TEXT = ["Connect", "Next", "Next", "Finish"];
+const RESET_DELAY_MS = 350;
 
 export function ChromeSyncSetupSheet({userId}: {userId?: string | null}) {
   const isOpen = useSyncSetupStore((state) => state.isOpen && state.provider?.name === "Chrome");
   const setIsOpen = useSyncSetupStore((state) => state.setIsOpen);
   const resetChromeSetup = useChromeSetupStore((state) => state.reset);
   const [currentStep, setCurrentStep] = useState<ChromeSetupStep>(1);
+  const resetTimeoutRef = useRef<number | null>(null);
 
   const handleOpenChange = (open: boolean) => {
+    if (resetTimeoutRef.current !== null) {
+      window.clearTimeout(resetTimeoutRef.current);
+      resetTimeoutRef.current = null;
+    }
+
     setIsOpen(open);
     if (!open) {
-      setCurrentStep(1);
-      resetChromeSetup();
+      resetTimeoutRef.current = window.setTimeout(() => {
+        setCurrentStep(1);
+        resetChromeSetup();
+        resetTimeoutRef.current = null;
+      }, RESET_DELAY_MS);
     }
   };
 
@@ -68,16 +79,13 @@ export function ChromeSyncSetupSheet({userId}: {userId?: string | null}) {
           {currentStep === 1 ? <ChromeAboutStep /> : null}
           {currentStep === 2 ? <ChromeConnectStep /> : null}
           {currentStep === 3 ? <ChromePreferencesStep userId={userId} /> : null}
+          {currentStep === 4 ? <ChromeReviewStep userId={userId} /> : null}
         </SheetPanel>
         <SheetFooter>
           <Button type="button" variant="ghost" onClick={handleBack}>
             {BACK_BUTTON_TEXT[currentStep - 1]}
           </Button>
-          <Button
-            type="button"
-            onClick={handleNext}
-            disabled={currentStep >= 3}
-            title={currentStep === 3 ? "Chrome review is not implemented yet" : undefined}>
+          <Button type="button" onClick={handleNext}>
             {NEXT_BUTTON_TEXT[currentStep - 1]}
           </Button>
         </SheetFooter>

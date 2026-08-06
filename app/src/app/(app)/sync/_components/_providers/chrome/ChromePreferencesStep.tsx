@@ -28,13 +28,13 @@ import {
   type FolderOrganization,
 } from "./use-chrome-setup-store";
 
-interface ChromeFolder {
+export interface ChromeFolder {
   id: string;
   label: string;
   count: number;
 }
 
-const MOCK_CHROME_FOLDERS: ChromeFolder[] = [
+export const MOCK_CHROME_FOLDERS: ChromeFolder[] = [
   {id: "bookmarks-bar", label: "Bookmarks Bar", count: 43},
   {id: "other-bookmarks", label: "Other Bookmarks", count: 12},
   {id: "mobile-bookmarks", label: "Mobile Bookmarks", count: 1},
