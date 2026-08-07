@@ -23,6 +23,14 @@ import {
   startTobiraPairing,
 } from "@/lib/tobira-runtime-client";
 
+const CHROME_PROVIDER_ID: ProviderId = "chrome";
+const CHROME_PROVIDER_PERMISSIONS = [
+  "bookmarks",
+  "tabs",
+  "tabGroups",
+  "readingList",
+] as const;
+
 function App() {
   const [connectionState, setConnectionState] =
     useState<TobiraPublicState | null>(null);
@@ -39,6 +47,24 @@ function App() {
   useEffect(() => {
     let isMounted = true;
 
+    const refreshChromeProviderState = () => {
+      void hasChromeProviderPermissions()
+        .then((connected) => {
+          if (!isMounted) return;
+          setConnectedProviderIds((current) =>
+            connected
+              ? addProvider(current, CHROME_PROVIDER_ID)
+              : current.filter((id) => id !== CHROME_PROVIDER_ID),
+          );
+        })
+        .catch(() => {
+          if (!isMounted) return;
+          setConnectedProviderIds((current) =>
+            current.filter((id) => id !== CHROME_PROVIDER_ID),
+          );
+        });
+    };
+
     const handleStateChanged = (message: unknown) => {
       if (!isMounted || !isTobiraStateChangedMessage(message)) return;
 
@@ -50,6 +76,9 @@ function App() {
     };
 
     browser.runtime.onMessage.addListener(handleStateChanged);
+    browser.permissions.onAdded.addListener(refreshChromeProviderState);
+    browser.permissions.onRemoved.addListener(refreshChromeProviderState);
+    refreshChromeProviderState();
 
     void requestTobiraState()
       .then((response) => {
@@ -69,6 +98,8 @@ function App() {
     return () => {
       isMounted = false;
       browser.runtime.onMessage.removeListener(handleStateChanged);
+      browser.permissions.onAdded.removeListener(refreshChromeProviderState);
+      browser.permissions.onRemoved.removeListener(refreshChromeProviderState);
     };
   }, []);
 
@@ -162,9 +193,28 @@ function App() {
   };
 
   const connectProvider = (id: ProviderId) => {
-    setConnectedProviderIds((current) =>
-      current.includes(id) ? current : [...current, id],
-    );
+    if (id !== CHROME_PROVIDER_ID) {
+      setConnectedProviderIds((current) => addProvider(current, id));
+      return;
+    }
+
+    setConnectionNotice(null);
+    void requestChromeProviderPermissions()
+      .then((granted) => {
+        if (!granted) {
+          setConnectionNotice(
+            "Chrome access was not granted. You can try again when you are ready.",
+          );
+          return;
+        }
+
+        setConnectedProviderIds((current) =>
+          addProvider(current, CHROME_PROVIDER_ID),
+        );
+      })
+      .catch((error) => {
+        setConnectionNotice(getChromePermissionErrorMessage(error));
+      });
   };
 
   const mainUser = getMainUser(connectionState);
@@ -237,6 +287,28 @@ function getConnectionErrorMessage(error: unknown): string {
   }
 
   return "Could not update the Tobira connection. Please try again.";
+}
+
+function addProvider(current: ProviderId[], id: ProviderId): ProviderId[] {
+  return current.includes(id) ? current : [...current, id];
+}
+
+function hasChromeProviderPermissions(): Promise<boolean> {
+  return browser.permissions.contains({
+    permissions: [...CHROME_PROVIDER_PERMISSIONS],
+  });
+}
+
+function requestChromeProviderPermissions(): Promise<boolean> {
+  return browser.permissions.request({
+    permissions: [...CHROME_PROVIDER_PERMISSIONS],
+  });
+}
+
+function getChromePermissionErrorMessage(error: unknown): string {
+  if (error instanceof Error && error.message) return error.message;
+
+  return "Chrome could not grant browser access. Please try again.";
 }
 
 export default App;

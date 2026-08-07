@@ -18,7 +18,10 @@ export async function GET(request: Request) {
 
     return NextResponse.json(
       {
-        user: principal.user,
+        user: {
+          id: principal.user.id,
+          email: principal.user.email,
+        },
         apiKeyId: principal.connectionId,
         expiresAt: principal.expiresAt,
       },

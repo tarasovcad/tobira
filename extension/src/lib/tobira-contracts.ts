@@ -9,7 +9,6 @@ export const TOBIRA_DEVICE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
 export type TobiraConnectionUser = {
   id: string;
-  name: string;
   email: string;
 };
 
@@ -90,7 +89,6 @@ export function isTobiraConnectionUser(
 
   return (
     typeof value.id === "string" &&
-    typeof value.name === "string" &&
     typeof value.email === "string"
   );
 }
@@ -102,7 +100,6 @@ export function parseTobiraConnectionUser(
 
   return {
     id: value.id,
-    name: value.name,
     email: value.email,
   };
 }

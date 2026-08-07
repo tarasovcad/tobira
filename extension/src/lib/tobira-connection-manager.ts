@@ -627,11 +627,7 @@ function sameUser(
   left: TobiraStoredConnection["user"],
   right: TobiraStoredConnection["user"],
 ): boolean {
-  return (
-    left.id === right.id &&
-    left.name === right.name &&
-    left.email === right.email
-  );
+  return left.id === right.id && left.email === right.email;
 }
 
 function isTerminalPairingStatus(status: number): boolean {

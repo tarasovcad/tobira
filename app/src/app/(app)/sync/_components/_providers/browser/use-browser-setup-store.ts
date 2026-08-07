@@ -164,7 +164,7 @@ async function requestExtensionConnectionState(
     state.kind !== "connected" ||
     !isRecord(state.user) ||
     typeof state.user.id !== "string" ||
-    typeof state.user.name !== "string" ||
+    typeof state.user.email !== "string" ||
     typeof state.confirmationPending !== "boolean"
   ) {
     return {
@@ -189,7 +189,7 @@ async function requestExtensionConnectionState(
 
   return {
     status: "verified",
-    message: `Connected to Tobira as ${state.user.name}.`,
+    message: `Connected to Tobira as ${state.user.email}.`,
   };
 }
 

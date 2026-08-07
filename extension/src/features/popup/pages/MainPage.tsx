@@ -5,6 +5,10 @@ import { Separator } from "@/components/ui/separator";
 import { CloseButton } from "../components/CloseButton";
 import { ProviderRow } from "../components/ProviderRow";
 import { SettingsMenu } from "../components/SettingsMenu";
+import {
+  detectBrowserProviderId,
+  isBrowserProviderId,
+} from "../providers/browser-detection";
 import { PROVIDERS, type ProviderId } from "../providers/providers";
 
 export function MainPage({
@@ -28,7 +32,17 @@ export function MainPage({
   connectionUser: TobiraConnectionUser;
   isDisconnecting: boolean;
 }) {
-  const activeProvider = PROVIDERS.find((provider) => provider.id === activeProviderId);
+  const detectedBrowserId = detectBrowserProviderId();
+  const visibleProviders = PROVIDERS.filter(
+    (provider) =>
+      !isBrowserProviderId(provider.id) || provider.id === detectedBrowserId,
+  );
+  const visibleConnectedProviderCount = connectedProviderIds.filter((id) =>
+    visibleProviders.some((provider) => provider.id === id),
+  ).length;
+  const activeProvider = PROVIDERS.find(
+    (provider) => provider.id === activeProviderId,
+  );
   const ActiveProviderSection = activeProvider?.section;
 
   return (
@@ -76,7 +90,7 @@ export function MainPage({
                 <h1 className="text-[15px] font-medium text-foreground">
                   Sources
                   <span className="ml-1 font-medium text-muted-foreground">
-                    ({connectedProviderIds.length}/{PROVIDERS.length})
+                    ({visibleConnectedProviderCount}/{visibleProviders.length})
                   </span>
                 </h1>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -85,13 +99,13 @@ export function MainPage({
               </div>
 
               <div className="overflow-hidden rounded-lg border border-border">
-                {PROVIDERS.map((provider, index) => (
+                {visibleProviders.map((provider, index) => (
                   <ProviderRow
                     key={provider.id}
                     provider={provider}
                     connected={connectedProviderIds.includes(provider.id)}
                     onConnect={() => onSelectProvider(provider.id)}
-                    isLast={index === PROVIDERS.length - 1}
+                    isLast={index === visibleProviders.length - 1}
                   />
                 ))}
               </div>

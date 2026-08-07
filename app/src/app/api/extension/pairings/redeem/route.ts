@@ -41,7 +41,10 @@ export async function POST(request: Request) {
             apiKey: body.deviceToken,
             apiKeyId: result.connectionId,
             expiresAt: result.credentialExpiresAt,
-            user: result.user,
+            user: {
+              id: result.user.id,
+              email: result.user.email,
+            },
           },
           {headers: NO_STORE_HEADERS},
         );

@@ -90,13 +90,15 @@ export function ProviderConnectionSection({
         <span className="text-[13px] text-muted-foreground">
           {connected ? "Sync active" : "Sync paused"}
         </span>
-        <Button
-          variant="ghost"
-          size="xs"
-          className="h-6 gap-1 px-2 text-[13px] text-muted-foreground hover:text-foreground"
-        >
-          Refresh
-        </Button>
+        {name !== "Chrome" ? (
+          <Button
+            variant="ghost"
+            size="xs"
+            className="h-6 gap-1 px-2 text-[13px] text-muted-foreground hover:text-foreground"
+          >
+            Refresh
+          </Button>
+        ) : null}
       </div>
     </section>
   );

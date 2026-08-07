@@ -61,36 +61,10 @@ export function BrowserStep({userId}: {userId?: string | null}) {
         </Button>
 
         {isVerified ? (
-          <div className="border-border mt-3 flex items-center gap-3 rounded-[10px] border px-3.5 py-3">
-            <div className="bg-muted text-foreground flex size-9 shrink-0 items-center justify-center rounded-lg">
-              <svg
-                className="size-4.5"
-                viewBox="0 0 20 20"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true">
-                <path
-                  d="M3.333 7.083h13.334M6.25 4.583h.008M8.75 4.583h.008M5 2.917h10A1.667 1.667 0 0 1 16.667 4.583v10.834A1.667 1.667 0 0 1 15 17.083H5a1.667 1.667 0 0 1-1.667-1.666V4.583A1.667 1.667 0 0 1 5 2.917Z"
-                  stroke="currentColor"
-                  strokeWidth="1.35"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-foreground truncate text-sm font-[550]">This browser</p>
-              <p className="text-secondary truncate text-[13px]">
-                {connectionMessage ?? "Connected to Tobira"}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => void verifyConnection(userId)}
-              className="text-muted-foreground shrink-0 cursor-pointer text-[13px] transition-opacity hover:opacity-70">
-              Re-verify
-            </button>
-          </div>
+          <VerifiedBrowserCard
+            message={connectionMessage ?? "Connected to Tobira"}
+            onVerify={() => void verifyConnection(userId)}
+          />
         ) : null}
 
         {connectionStatus === "error" && connectionMessage ? (
@@ -113,5 +87,38 @@ export function BrowserStep({userId}: {userId?: string | null}) {
         ) : null}
       </div>
     </>
+  );
+}
+
+function VerifiedBrowserCard({message, onVerify}: {message: string; onVerify: () => void}) {
+  return (
+    <div className="border-border mt-3 flex flex-col items-center rounded-xl border px-2 py-6 text-center">
+      <span className="text-success">
+        <svg
+          width="32"
+          height="32"
+          viewBox="0 0 32 32"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg">
+          <path
+            fillRule="evenodd"
+            clipRule="evenodd"
+            d="M16.0003 2.66667C23.3641 2.66667 29.3337 8.6362 29.3337 16C29.3337 23.3637 23.3641 29.3333 16.0003 29.3333C8.63653 29.3333 2.66699 23.3637 2.66699 16C2.66699 8.6362 8.63653 2.66667 16.0003 2.66667ZM20.8897 10.8359C20.4307 10.5288 19.8102 10.6519 19.503 11.1107L13.9313 19.4297L11.042 16.526C10.6525 16.1345 10.0194 16.1327 9.62793 16.5221C9.23677 16.9117 9.23593 17.5448 9.62533 17.9361L13.3753 21.7057C13.5866 21.9179 13.8819 22.0236 14.1801 21.9948C14.4782 21.9659 14.7477 21.8049 14.9143 21.556L21.1643 12.2227C21.4715 11.7638 21.3485 11.1432 20.8897 10.8359Z"
+            fill="currentColor"
+          />
+        </svg>
+      </span>
+
+      <p className="text-foreground mt-3 text-[15px] font-[600]">This browser is verified</p>
+      <p className="text-secondary mt-1 max-w-[280px] text-[13px] leading-relaxed break-words">
+        {message}
+      </p>
+      <button
+        type="button"
+        onClick={onVerify}
+        className="text-muted-foreground hover:text-foreground mt-3 cursor-pointer text-xs font-medium underline decoration-dotted underline-offset-4 transition-colors">
+        Verify once more
+      </button>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { isBrowserProviderId } from "../providers/browser-detection";
 import type { Provider } from "../providers/providers";
 
 type ProviderRowProps = {
@@ -9,16 +10,24 @@ type ProviderRowProps = {
   isLast: boolean;
 };
 
-export function ProviderRow({ provider, connected, onConnect, isLast }: ProviderRowProps) {
+export function ProviderRow({
+  provider,
+  connected,
+  onConnect,
+  isLast,
+}: ProviderRowProps) {
+  const isBrowserProvider = isBrowserProviderId(provider.id);
+  const isAvailable = Boolean(provider.section) || isBrowserProvider;
+
   return (
     <button
       type="button"
-      disabled={!provider.section}
-      onClick={onConnect}
+      disabled={!isAvailable}
+      onClick={provider.section ? onConnect : undefined}
       className={cn(
         "group relative flex w-full items-center gap-3 px-3 py-2 text-left outline-none transition-none! enabled:cursor-pointer enabled:hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
         !isLast && "border-b border-border/80",
-        !provider.section && "opacity-70",
+        !isAvailable && "opacity-70",
       )}
     >
       <img
@@ -46,7 +55,7 @@ export function ProviderRow({ provider, connected, onConnect, isLast }: Provider
             className: "pointer-events-none shrink-0",
           })}
         >
-          {provider.section ? "Connect" : "Soon"}
+          {isAvailable ? "Connect" : "Soon"}
         </span>
       )}
     </button>

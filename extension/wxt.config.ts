@@ -30,6 +30,7 @@ export default defineConfig({
       description:
         "Connect Tobira to your browser and bring your saved content together.",
       permissions: ["contextMenus", "cookies", "storage"],
+      optional_permissions: ["bookmarks", "tabs", "tabGroups", "readingList"],
       host_permissions: [
         "<all_urls>",
         "*://*.x.com/*",
