@@ -110,9 +110,7 @@ function VerifiedBrowserCard({message, onVerify}: {message: string; onVerify: ()
       </span>
 
       <p className="text-foreground mt-3 text-[15px] font-[600]">This browser is verified</p>
-      <p className="text-secondary mt-1 max-w-[280px] text-[13px] leading-relaxed break-words">
-        {message}
-      </p>
+      <p className="text-secondary mt-0.5 text-[13px] leading-relaxed break-words">{message}</p>
       <button
         type="button"
         onClick={onVerify}

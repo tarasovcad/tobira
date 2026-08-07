@@ -15,6 +15,8 @@ import { isTobiraPairingCode } from "@/lib/tobira-contracts";
 import {
   getRuntimeMessageType,
   TOBIRA_SHOW_TOAST,
+  type TobiraBookmarkFolder,
+  type TobiraBookmarkFoldersResponse,
   type TobiraToastMessage,
   type TobiraRuntimeResponse,
 } from "@/lib/tobira-messages";
@@ -409,6 +411,9 @@ async function handleBackgroundMessage(
   if (type === "TOBIRA_VERIFY_CONNECTION") {
     return tobiraConnectionManager.verifyConnection();
   }
+  if (type === "TOBIRA_GET_BOOKMARK_FOLDERS") {
+    return getBookmarkFolders(sender);
+  }
   if (type === "START_TOBIRA_PAIRING") {
     return tobiraConnectionManager.startPairing();
   }
@@ -435,6 +440,85 @@ async function handleBackgroundMessage(
   }
 
   return undefined;
+}
+
+async function getBookmarkFolders(
+  sender: MessageSender,
+): Promise<TobiraBookmarkFoldersResponse> {
+  if (!isTobiraSender(sender)) {
+    return { ok: false, error: "Bookmark folders can only be requested from Tobira." };
+  }
+
+  const connection = await tobiraConnectionManager.verifyConnection();
+  if (
+    connection.notice ||
+    connection.state.kind !== "connected" ||
+    connection.state.confirmationPending
+  ) {
+    return { ok: false, error: connection.notice ?? "Connect the extension to Tobira first." };
+  }
+
+  try {
+    const hasBookmarkAccess = await browser.permissions.contains({
+      permissions: ["bookmarks"],
+    });
+    if (!hasBookmarkAccess) {
+      return { ok: false, error: "Connect Chrome in the extension to grant bookmark access." };
+    }
+
+    const tree = await browser.bookmarks.getTree();
+    return { ok: true, folders: flattenBookmarkFolders(tree) };
+  } catch {
+    return { ok: false, error: "Chrome could not read bookmark folders. Try again." };
+  }
+}
+
+type BookmarkNode = {
+  id: string;
+  parentId?: string;
+  title: string;
+  url?: string;
+  children?: BookmarkNode[];
+};
+
+function flattenBookmarkFolders(roots: BookmarkNode[]): TobiraBookmarkFolder[] {
+  const folders: TobiraBookmarkFolder[] = [];
+
+  const visit = (node: BookmarkNode, depth: number): number => {
+    if (node.url) return 1;
+
+    const folder = node.parentId
+      ? {
+          id: node.id,
+          label: node.title || "Untitled folder",
+          count: 0,
+          directCount: 0,
+          depth,
+        }
+      : null;
+    if (folder) folders.push(folder);
+
+    let totalCount = 0;
+    let directCount = 0;
+    for (const child of node.children ?? []) {
+      if (child.url) {
+        totalCount += 1;
+        directCount += 1;
+      } else {
+        totalCount += visit(child, folder ? depth + 1 : depth);
+      }
+    }
+
+    if (folder) {
+      folder.count = totalCount;
+      folder.directCount = directCount;
+    }
+
+    return totalCount;
+  };
+
+  for (const root of roots) visit(root, 0);
+  return folders;
 }
 
 async function ensureTobiraStorageAccess(): Promise<void> {

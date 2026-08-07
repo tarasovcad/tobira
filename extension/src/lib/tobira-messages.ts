@@ -24,6 +24,7 @@ export type TobiraToastMessage = {
 export type TobiraRuntimeMessage =
   | { type: "TOBIRA_GET_CONNECTION_STATE" }
   | { type: "TOBIRA_VERIFY_CONNECTION" }
+  | { type: "TOBIRA_GET_BOOKMARK_FOLDERS" }
   | { type: "START_TOBIRA_PAIRING" }
   | { type: "TOBIRA_OPEN_PAIRING" }
   | { type: "PAIRING_APPROVED"; code: string }
@@ -38,6 +39,18 @@ export type TobiraRuntimeResponse = {
 export type TobiraStateChangedMessage = TobiraRuntimeResponse & {
   type: "TOBIRA_STATE_CHANGED";
 };
+
+export type TobiraBookmarkFolder = {
+  id: string;
+  label: string;
+  count: number;
+  directCount: number;
+  depth: number;
+};
+
+export type TobiraBookmarkFoldersResponse =
+  | { ok: true; folders: TobiraBookmarkFolder[] }
+  | { ok: false; error: string };
 
 export function isTobiraRuntimeResponse(
   value: unknown,

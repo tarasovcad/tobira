@@ -19,7 +19,7 @@ import {ChromeConnectStep} from "./BrowserConnectStep";
 import {ChromePreferencesStep} from "./BrowserPreferencesStep";
 import {ChromeReviewStep} from "./BrowserReviewStep";
 import {ChromeSetupStepper, type ChromeSetupStep} from "./BrowserSetupStepper";
-import {useChromeSetupStore} from "./use-browser-setup-store";
+import {isChromeBookmarksSource, useChromeSetupStore} from "./use-browser-setup-store";
 
 const BACK_BUTTON_TEXT = ["Cancel", "Back", "Back", "Back", "Back"];
 const NEXT_BUTTON_TEXT = ["Connect", "Next", "Next", "Next", "Finish"];
@@ -30,8 +30,24 @@ export function ChromeSyncSetupSheet({userId}: {userId?: string | null}) {
   const setIsOpen = useSyncSetupStore((state) => state.setIsOpen);
   const resetChromeSetup = useChromeSetupStore((state) => state.reset);
   const connectionStatus = useChromeSetupStore((state) => state.connectionStatus);
+  const selectedSource = useChromeSetupStore((state) => state.selectedSource);
+  const selectedFolderIds = useChromeSetupStore((state) => state.preferences.selectedFolderIds);
+  const folderOrganization = useChromeSetupStore((state) => state.preferences.folderOrganization);
+  const defaultCollectionId = useChromeSetupStore((state) => state.preferences.defaultCollectionId);
+  const bookmarkFolders = useChromeSetupStore((state) => state.bookmarkFolders);
   const [currentStep, setCurrentStep] = useState<ChromeSetupStep>(1);
   const resetTimeoutRef = useRef<number | null>(null);
+  const hasValidFolderSelection = selectedFolderIds.some((id) =>
+    bookmarkFolders.some((folder) => folder.id === id && folder.directCount > 0),
+  );
+  const requiresCollectionSelection =
+    isChromeBookmarksSource(selectedSource) && folderOrganization === "single-collection";
+  const hasValidCollectionSelection = !requiresCollectionSelection || defaultCollectionId !== null;
+  const isNextDisabled =
+    (currentStep === 2 && connectionStatus !== "verified") ||
+    (currentStep === 4 &&
+      isChromeBookmarksSource(selectedSource) &&
+      (!hasValidFolderSelection || !hasValidCollectionSelection));
 
   const handleOpenChange = (open: boolean) => {
     if (resetTimeoutRef.current !== null) {
@@ -59,7 +75,7 @@ export function ChromeSyncSetupSheet({userId}: {userId?: string | null}) {
   };
 
   const handleNext = () => {
-    if (currentStep === 2 && connectionStatus !== "verified") return;
+    if (isNextDisabled) return;
 
     if (currentStep === 5) {
       handleOpenChange(false);
@@ -90,10 +106,7 @@ export function ChromeSyncSetupSheet({userId}: {userId?: string | null}) {
           <Button type="button" variant="ghost" onClick={handleBack}>
             {BACK_BUTTON_TEXT[currentStep - 1]}
           </Button>
-          <Button
-            type="button"
-            disabled={currentStep === 2 && connectionStatus !== "verified"}
-            onClick={handleNext}>
+          <Button type="button" disabled={isNextDisabled} onClick={handleNext}>
             {NEXT_BUTTON_TEXT[currentStep - 1]}
           </Button>
         </SheetFooter>

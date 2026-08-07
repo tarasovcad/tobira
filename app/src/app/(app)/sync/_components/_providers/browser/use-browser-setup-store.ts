@@ -13,23 +13,25 @@ export type FolderOrganization = "preserve" | "single-collection";
 export type DeletedItemBehavior = "keep" | "remove";
 type ChromeConnectionStatus = "idle" | "checking" | "verified" | "error";
 
+export interface ChromeBookmarkFolder {
+  id: string;
+  label: string;
+  count: number;
+  directCount: number;
+  depth: number;
+}
+
 export interface ChromePreferencesState {
   selectedFolderIds: string[];
-  includeNestedFolders: boolean;
   folderOrganization: FolderOrganization;
   defaultCollectionId: string | null;
-  skipDuplicates: boolean;
   deletedItemBehavior: DeletedItemBehavior;
 }
 
-const DEFAULT_FOLDER_IDS = ["bookmarks-bar", "other-bookmarks"];
-
 export const DEFAULT_CHROME_PREFERENCES: ChromePreferencesState = {
-  selectedFolderIds: DEFAULT_FOLDER_IDS,
-  includeNestedFolders: true,
+  selectedFolderIds: [],
   folderOrganization: "preserve",
   defaultCollectionId: null,
-  skipDuplicates: true,
   deletedItemBehavior: "keep",
 };
 
@@ -45,12 +47,14 @@ interface ChromeSetupStore {
   preferences: ChromePreferencesState;
   connectionStatus: ChromeConnectionStatus;
   connectionMessage: string | null;
+  bookmarkFolders: ChromeBookmarkFolder[];
   setSelectedSource: (sourceId: ChromeSourceId) => void;
   setPreference: <K extends keyof ChromePreferencesState>(
     key: K,
     value: ChromePreferencesState[K],
   ) => void;
   toggleFolder: (folderId: string) => void;
+  setBookmarkFolders: (folders: ChromeBookmarkFolder[]) => void;
   verifyConnection: (userId?: string | null) => Promise<void>;
   reset: () => void;
 }
@@ -68,6 +72,7 @@ export const useChromeSetupStore = create<ChromeSetupStore>((set) => ({
   preferences: DEFAULT_CHROME_PREFERENCES,
   connectionStatus: "idle",
   connectionMessage: null,
+  bookmarkFolders: [],
 
   setSelectedSource: (sourceId) => set({selectedSource: sourceId}),
 
@@ -93,6 +98,8 @@ export const useChromeSetupStore = create<ChromeSetupStore>((set) => ({
         },
       };
     }),
+
+  setBookmarkFolders: (bookmarkFolders) => set({bookmarkFolders}),
 
   verifyConnection: async (userId) => {
     const attempt = ++connectionVerificationAttempt;
@@ -120,6 +127,7 @@ export const useChromeSetupStore = create<ChromeSetupStore>((set) => ({
       preferences: DEFAULT_CHROME_PREFERENCES,
       connectionStatus: "idle",
       connectionMessage: null,
+      bookmarkFolders: [],
     });
   },
 }));

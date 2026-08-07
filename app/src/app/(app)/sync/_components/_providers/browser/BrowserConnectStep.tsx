@@ -243,11 +243,6 @@ export function ChromeConnectStep() {
 
   return (
     <>
-      <p className="text-secondary px-6 text-sm leading-relaxed">
-        Select what you want to bring into Tobira and whether it should import once or stay in sync.
-      </p>
-      <div className="border-border border-t" />
-
       <div
         className="flex flex-col gap-6 px-6 pb-2"
         role="radiogroup"
