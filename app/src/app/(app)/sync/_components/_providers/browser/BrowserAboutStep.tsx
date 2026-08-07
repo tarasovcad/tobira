@@ -1,4 +1,4 @@
-import type {ComponentType, SVGProps} from "react";
+import type {ReactNode} from "react";
 
 const IMPORTED_ITEMS = [
   "Bookmarks and their folder organization",
@@ -14,16 +14,37 @@ const PRIVACY_ITEMS = [
   "Access can be removed at any time by disconnecting the extension",
 ];
 
-function ChromeInfoSection({
+export function BrowserAboutStep() {
+  return (
+    <>
+      <p className="text-secondary px-6 text-sm leading-relaxed">
+        Connect the browser profile that contains the bookmarks you want to import. Tobira checks
+        what your browser supports, then lets you choose which folders and optional content to
+        include.
+      </p>
+      <div className="border-border border-t" />
+      <BrowserInfoSection
+        title="Browser content you can sync"
+        items={IMPORTED_ITEMS}
+        icon={<BrowserImportCheckIcon />}
+      />
+      <BrowserInfoSection
+        title="Privacy and access"
+        items={PRIVACY_ITEMS}
+        icon={<BrowserPermissionShieldIcon />}
+      />
+    </>
+  );
+}
+
+function BrowserInfoSection({
   title,
   items,
-  icon: Icon,
-  iconClassName,
+  icon,
 }: {
   title: string;
   items: string[];
-  icon: ComponentType<SVGProps<SVGSVGElement>>;
-  iconClassName: string;
+  icon: ReactNode;
 }) {
   return (
     <div className="px-6">
@@ -31,7 +52,7 @@ function ChromeInfoSection({
       <ul className="text-secondary mt-2.5 space-y-1.5 text-sm">
         {items.map((item) => (
           <li className="flex items-start gap-1.5" key={item}>
-            <Icon className={`size-[18px] shrink-0 ${iconClassName}`} aria-hidden="true" />
+            {icon}
             <span>{item}</span>
           </li>
         ))}
@@ -40,16 +61,16 @@ function ChromeInfoSection({
   );
 }
 
-function ChromeImportCheckIcon({className, ...props}: SVGProps<SVGSVGElement>) {
+function BrowserImportCheckIcon() {
   return (
     <svg
-      className={className}
       width="18"
       height="18"
       viewBox="0 0 18 18"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+      className="size-[18px] shrink-0"
+      aria-hidden="true">
       <path
         fillRule="evenodd"
         clipRule="evenodd"
@@ -60,16 +81,16 @@ function ChromeImportCheckIcon({className, ...props}: SVGProps<SVGSVGElement>) {
   );
 }
 
-function ChromePermissionShieldIcon({className, ...props}: SVGProps<SVGSVGElement>) {
+function BrowserPermissionShieldIcon() {
   return (
     <svg
-      className={className}
       width="18"
       height="18"
       viewBox="0 0 18 18"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      {...props}>
+      className="size-[18px] shrink-0"
+      aria-hidden="true">
       <path
         fillRule="evenodd"
         clipRule="evenodd"
@@ -77,30 +98,5 @@ function ChromePermissionShieldIcon({className, ...props}: SVGProps<SVGSVGElemen
         fill="var(--color-muted-foreground)"
       />
     </svg>
-  );
-}
-
-export function ChromeAboutStep() {
-  return (
-    <>
-      <p className="text-secondary px-6 text-sm leading-relaxed">
-        Connect the browser profile that contains the bookmarks you want to import. Tobira checks
-        what your browser supports, then lets you choose which folders and optional content to
-        include. Import once or keep selected folders updated automatically.
-      </p>
-      <div className="border-border border-t" />
-      <ChromeInfoSection
-        title="Browser content you can sync"
-        items={IMPORTED_ITEMS}
-        icon={ChromeImportCheckIcon}
-        iconClassName=""
-      />
-      <ChromeInfoSection
-        title="Privacy and access"
-        items={PRIVACY_ITEMS}
-        icon={ChromePermissionShieldIcon}
-        iconClassName=""
-      />
-    </>
   );
 }

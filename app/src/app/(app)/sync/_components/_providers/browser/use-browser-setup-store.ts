@@ -1,6 +1,6 @@
 import {create} from "zustand";
 
-export type ChromeSourceId =
+export type BrowserSourceId =
   | "import-bookmarks"
   | "import-open-tabs"
   | "import-tab-groups"
@@ -11,9 +11,9 @@ export type ChromeSourceId =
 
 export type FolderOrganization = "preserve" | "single-collection";
 export type DeletedItemBehavior = "keep" | "remove";
-type ChromeConnectionStatus = "idle" | "checking" | "verified" | "error";
+type BrowserConnectionStatus = "idle" | "checking" | "verified" | "error";
 
-export interface ChromeBookmarkFolder {
+export interface BrowserBookmarkFolder {
   id: string;
   label: string;
   count: number;
@@ -21,55 +21,55 @@ export interface ChromeBookmarkFolder {
   depth: number;
 }
 
-export interface ChromePreferencesState {
+export interface BrowserPreferencesState {
   selectedFolderIds: string[];
   folderOrganization: FolderOrganization;
   defaultCollectionId: string | null;
   deletedItemBehavior: DeletedItemBehavior;
 }
 
-export const DEFAULT_CHROME_PREFERENCES: ChromePreferencesState = {
+export const DEFAULT_BROWSER_PREFERENCES: BrowserPreferencesState = {
   selectedFolderIds: [],
   folderOrganization: "preserve",
   defaultCollectionId: null,
   deletedItemBehavior: "keep",
 };
 
-const DEFAULT_SOURCE: ChromeSourceId = "import-bookmarks";
+const DEFAULT_SOURCE: BrowserSourceId = "import-bookmarks";
 const EXTENSION_VERIFY_CONNECTION = "TOBIRA_EXTENSION_VERIFY_CONNECTION";
 const EXTENSION_CONNECTION_RESULT = "TOBIRA_EXTENSION_CONNECTION_RESULT";
 const EXTENSION_RESPONSE_TIMEOUT_MS = 4_000;
 
 let connectionVerificationAttempt = 0;
 
-interface ChromeSetupStore {
-  selectedSource: ChromeSourceId;
-  preferences: ChromePreferencesState;
-  connectionStatus: ChromeConnectionStatus;
+interface BrowserSetupStore {
+  selectedSource: BrowserSourceId;
+  preferences: BrowserPreferencesState;
+  connectionStatus: BrowserConnectionStatus;
   connectionMessage: string | null;
-  bookmarkFolders: ChromeBookmarkFolder[];
-  setSelectedSource: (sourceId: ChromeSourceId) => void;
-  setPreference: <K extends keyof ChromePreferencesState>(
+  bookmarkFolders: BrowserBookmarkFolder[];
+  setSelectedSource: (sourceId: BrowserSourceId) => void;
+  setPreference: <K extends keyof BrowserPreferencesState>(
     key: K,
-    value: ChromePreferencesState[K],
+    value: BrowserPreferencesState[K],
   ) => void;
   toggleFolder: (folderId: string) => void;
-  setBookmarkFolders: (folders: ChromeBookmarkFolder[]) => void;
+  setBookmarkFolders: (folders: BrowserBookmarkFolder[]) => void;
   verifyConnection: (userId?: string | null) => Promise<void>;
   reset: () => void;
 }
 
-export function isChromeBookmarksSource(sourceId: ChromeSourceId): boolean {
+export function isBrowserBookmarksSource(sourceId: BrowserSourceId): boolean {
   return sourceId === "import-bookmarks" || sourceId === "sync-bookmarks";
 }
 
-export function isChromeAutoSyncSource(sourceId: ChromeSourceId): boolean {
+export function isBrowserAutoSyncSource(sourceId: BrowserSourceId): boolean {
   return sourceId === "sync-bookmarks" || sourceId === "sync-reading-list";
 }
 
-export const useChromeSetupStore = create<ChromeSetupStore>((set) => ({
+export const useBrowserSetupStore = create<BrowserSetupStore>((set) => ({
   selectedSource: DEFAULT_SOURCE,
-  preferences: DEFAULT_CHROME_PREFERENCES,
+  preferences: DEFAULT_BROWSER_PREFERENCES,
   connectionStatus: "idle",
   connectionMessage: null,
   bookmarkFolders: [],
@@ -124,7 +124,7 @@ export const useChromeSetupStore = create<ChromeSetupStore>((set) => ({
     connectionVerificationAttempt += 1;
     set({
       selectedSource: DEFAULT_SOURCE,
-      preferences: DEFAULT_CHROME_PREFERENCES,
+      preferences: DEFAULT_BROWSER_PREFERENCES,
       connectionStatus: "idle",
       connectionMessage: null,
       bookmarkFolders: [],
@@ -192,6 +192,14 @@ async function requestExtensionConnectionState(
     return {
       status: "error",
       message: "The extension is connected to a different Tobira account.",
+    };
+  }
+
+  if (payload.browserAccess === false) {
+    return {
+      status: "error",
+      message:
+        "Grant browser access in the Tobira extension until it says Connected, then try again.",
     };
   }
 

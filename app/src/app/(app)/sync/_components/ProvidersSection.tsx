@@ -177,7 +177,6 @@ export function ProvidersSection() {
 function ProviderCard({provider, className}: {provider: Provider; className?: string}) {
   const openSyncSetup = useSyncSetupStore((state) => state.open);
   const hasSetup = provider.name === "X" || provider.name === "Browser";
-  const setupProvider = provider.name === "Browser" ? {...provider, name: "Chrome"} : provider;
 
   return (
     <div
@@ -215,7 +214,7 @@ function ProviderCard({provider, className}: {provider: Provider; className?: st
           size="default"
           className="group w-full"
           disabled={!hasSetup}
-          onClick={() => openSyncSetup(setupProvider)}>
+          onClick={() => openSyncSetup(provider)}>
           {hasSetup ? "Connect" : "Coming soon"}
           {hasSetup ? (
             <ArrowUpRightIcon

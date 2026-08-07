@@ -4,7 +4,7 @@ import {cn} from "@/lib/utils";
 
 const PLACEHOLDER_ROW_WIDTHS = ["w-28", "w-36", "w-24", "w-32", "w-20", "w-28"] as const;
 
-export function ChromeFolderListLoading() {
+export function BrowserFolderListLoading() {
   return (
     <div className="border-border overflow-hidden rounded-[10px] border" aria-hidden="true">
       <div className="divide-border divide-y">

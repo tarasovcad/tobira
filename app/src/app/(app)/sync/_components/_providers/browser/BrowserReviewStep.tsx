@@ -12,16 +12,22 @@ import {
 import {Separator} from "@/components/ui/legacy-shadcn/separator";
 import {cn} from "@/lib/utils";
 import {
-  isChromeAutoSyncSource,
-  isChromeBookmarksSource,
-  useChromeSetupStore,
-  type ChromeBookmarkFolder,
-  type ChromeSourceId,
+  isBrowserAutoSyncSource,
+  isBrowserBookmarksSource,
+  useBrowserSetupStore,
+  type BrowserBookmarkFolder,
+  type BrowserSourceId,
   type DeletedItemBehavior,
   type FolderOrganization,
 } from "./use-browser-setup-store";
 
-const SOURCES: {id: ChromeSourceId; label: string; mode: "Import once" | "Auto sync"}[] = [
+type SourceInfo = {
+  id: BrowserSourceId;
+  label: string;
+  mode: "Import once" | "Auto sync";
+};
+
+const SOURCES: SourceInfo[] = [
   {id: "import-bookmarks", label: "Bookmarks", mode: "Import once"},
   {id: "import-open-tabs", label: "Current open tabs", mode: "Import once"},
   {id: "import-tab-groups", label: "Tab groups", mode: "Import once"},
@@ -54,13 +60,101 @@ type Row =
   | {key: "folders"; kind: "accordion"}
   | {key: string; kind: "row"; label: string; value: string};
 
-export function ChromeReviewStep({userId}: {userId?: string | null}) {
-  const selectedSource = useChromeSetupStore((state) => state.selectedSource);
-  const preferences = useChromeSetupStore((state) => state.preferences);
-  const bookmarkFolders = useChromeSetupStore((state) => state.bookmarkFolders);
+function ConnectionSection({sourceInfo}: {sourceInfo: SourceInfo}) {
+  return (
+    <div className="px-6 py-5">
+      <div className="text-foreground mb-3 text-[15px] font-[550]">Connection</div>
 
-  const isBookmarks = isChromeBookmarksSource(selectedSource);
-  const isAutoSync = isChromeAutoSyncSource(selectedSource);
+      <div className="border-border divide-border divide-y overflow-hidden rounded-[10px] border">
+        <div className="flex items-center gap-3 px-3.5 py-2.5">
+          <span className="text-muted-foreground">Method</span>
+          <span className="text-foreground ml-auto text-sm font-medium">Browser</span>
+        </div>
+
+        <div className="flex items-center gap-3 px-3.5 py-2.5">
+          <span className="text-muted-foreground shrink-0">Source</span>
+          <div className="ml-auto flex items-center gap-1 text-right text-sm font-medium">
+            <p className="text-foreground">{sourceInfo.label} -</p>
+            <p className="text-muted-foreground">{sourceInfo.mode}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FoldersAccordion({
+  foldersValue,
+  selectedFolders,
+}: {
+  foldersValue: string;
+  selectedFolders: BrowserBookmarkFolder[];
+}) {
+  return (
+    <Accordion defaultValue={[]}>
+      <AccordionItem value="folders" className="border-border border-b!">
+        <AccordionTrigger className="relative z-10 items-center gap-3 px-3.5 py-2.5 focus-visible:ring-2">
+          <span className="text-muted-foreground font-normal">Folders</span>
+          <span className="text-foreground ml-auto font-medium">{foldersValue}</span>
+        </AccordionTrigger>
+        <AccordionPanel className="p-0">
+          <div className="border-border border-t py-0.5">
+            {selectedFolders.map((folder) => (
+              <div key={folder.id} className="flex items-center justify-between gap-4 px-3.5 py-2">
+                <span className="text-foreground text-sm font-medium">{folder.label}</span>
+                <span className="text-muted-foreground">
+                  {folder.directCount} item{folder.directCount === 1 ? "" : "s"}
+                </span>
+              </div>
+            ))}
+          </div>
+        </AccordionPanel>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+
+function PreferencesSection({
+  rows,
+  foldersValue,
+  selectedFolders,
+}: {
+  rows: Row[];
+  foldersValue: string;
+  selectedFolders: BrowserBookmarkFolder[];
+}) {
+  return (
+    <div className="px-6 py-5">
+      <div className="text-foreground mb-3 text-[15px] font-[550]">Preferences</div>
+
+      <div className="border-border rounded-[10px] border">
+        {rows.map((row, index) => {
+          const isLast = index === rows.length - 1;
+
+          if (row.kind === "accordion") {
+            return (
+              <FoldersAccordion
+                key={row.key}
+                foldersValue={foldersValue}
+                selectedFolders={selectedFolders}
+              />
+            );
+          }
+
+          return <ReviewRow key={row.key} label={row.label} value={row.value} last={isLast} />;
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function BrowserReviewStep({userId}: {userId?: string | null}) {
+  const selectedSource = useBrowserSetupStore((state) => state.selectedSource);
+  const preferences = useBrowserSetupStore((state) => state.preferences);
+  const bookmarkFolders = useBrowserSetupStore((state) => state.bookmarkFolders);
+
+  const isBookmarks = isBrowserBookmarksSource(selectedSource);
+  const isAutoSync = isBrowserAutoSyncSource(selectedSource);
   const showCollectionPicker =
     !isBookmarks || preferences.folderOrganization === "single-collection";
 
@@ -77,41 +171,15 @@ export function ChromeReviewStep({userId}: {userId?: string | null}) {
   );
   const totalItems = getSelectedBookmarkCount(bookmarkFolders, preferences.selectedFolderIds);
 
-  const rows: Row[] = [];
-
-  if (isBookmarks) {
-    rows.push({
-      key: "total-items",
-      kind: "row",
-      label: "Total items",
-      value: `${totalItems.toLocaleString("en-US")} items`,
-    });
-    rows.push({key: "folders", kind: "accordion"});
-    rows.push({
-      key: "organization",
-      kind: "row",
-      label: "Organization",
-      value: getOrganizationLabel(preferences.folderOrganization),
-    });
-  }
-
-  if (showCollectionPicker) {
-    rows.push({
-      key: "collection",
-      kind: "row",
-      label: isBookmarks ? "Destination collection" : "Default collection",
-      value: collectionName ?? "None",
-    });
-  }
-
-  if (isAutoSync) {
-    rows.push({
-      key: "deleted",
-      kind: "row",
-      label: "Removed from Chrome",
-      value: getDeletedItemBehaviorLabel(preferences.deletedItemBehavior),
-    });
-  }
+  const rows = buildRows({
+    isBookmarks,
+    isAutoSync,
+    showCollectionPicker,
+    collectionName,
+    totalItems,
+    folderOrganization: preferences.folderOrganization,
+    deletedItemBehavior: preferences.deletedItemBehavior,
+  });
 
   const allFoldersSelected =
     bookmarkFolders.length > 0 && selectedFolders.length === bookmarkFolders.length;
@@ -130,75 +198,77 @@ export function ChromeReviewStep({userId}: {userId?: string | null}) {
 
       <Separator />
 
-      {/* Connection */}
-      <div className="px-6 py-5">
-        <div className="text-foreground mb-3 text-[15px] font-[550]">Connection</div>
-
-        <div className="border-border divide-border divide-y overflow-hidden rounded-[10px] border">
-          <div className="flex items-center gap-3 px-3.5 py-2.5">
-            <span className="text-muted-foreground">Method</span>
-            <span className="text-foreground ml-auto text-sm font-medium">Chrome</span>
-          </div>
-
-          <div className="flex items-center gap-3 px-3.5 py-2.5">
-            <span className="text-muted-foreground shrink-0">Source</span>
-            <div className="ml-auto flex items-center gap-1 text-right text-sm font-medium">
-              <p className="text-foreground">{sourceInfo.label} -</p>
-              <p className="text-muted-foreground">{sourceInfo.mode}</p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ConnectionSection sourceInfo={sourceInfo} />
 
       <Separator />
 
-      {/* Preferences */}
-      <div className="px-6 py-5">
-        <div className="text-foreground mb-3 text-[15px] font-[550]">Preferences</div>
-
-        <div className="border-border rounded-[10px] border">
-          {rows.map((row, index) => {
-            const isLast = index === rows.length - 1;
-
-            if (row.kind === "accordion") {
-              return (
-                <Accordion key={row.key} defaultValue={[]}>
-                  <AccordionItem value="folders" className="border-border border-b!">
-                    <AccordionTrigger className="relative z-10 items-center gap-3 px-3.5 py-2.5 focus-visible:ring-2">
-                      <span className="text-muted-foreground font-normal">Folders</span>
-                      <span className="text-foreground ml-auto font-medium">{foldersValue}</span>
-                    </AccordionTrigger>
-                    <AccordionPanel className="p-0">
-                      <div className="border-border border-t py-0.5">
-                        {selectedFolders.map((folder) => (
-                          <div
-                            key={folder.id}
-                            className="flex items-center justify-between gap-4 px-3.5 py-2">
-                            <span className="text-foreground text-sm font-medium">
-                              {folder.label}
-                            </span>
-                            <span className="text-muted-foreground">
-                              {folder.directCount} item{folder.directCount === 1 ? "" : "s"}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </AccordionPanel>
-                  </AccordionItem>
-                </Accordion>
-              );
-            }
-
-            return <ReviewRow key={row.key} label={row.label} value={row.value} last={isLast} />;
-          })}
-        </div>
-      </div>
+      <PreferencesSection
+        rows={rows}
+        foldersValue={foldersValue}
+        selectedFolders={selectedFolders}
+      />
     </div>
   );
 }
 
+function buildRows({
+  isBookmarks,
+  isAutoSync,
+  showCollectionPicker,
+  collectionName,
+  totalItems,
+  folderOrganization,
+  deletedItemBehavior,
+}: {
+  isBookmarks: boolean;
+  isAutoSync: boolean;
+  showCollectionPicker: boolean;
+  collectionName: string | null;
+  totalItems: number;
+  folderOrganization: FolderOrganization;
+  deletedItemBehavior: DeletedItemBehavior;
+}): Row[] {
+  const rows: Row[] = [];
+
+  if (isBookmarks) {
+    rows.push({
+      key: "total-items",
+      kind: "row",
+      label: "Total items",
+      value: `${totalItems.toLocaleString("en-US")} items`,
+    });
+    rows.push({key: "folders", kind: "accordion"});
+    rows.push({
+      key: "organization",
+      kind: "row",
+      label: "Organization",
+      value: getOrganizationLabel(folderOrganization),
+    });
+  }
+
+  if (showCollectionPicker) {
+    rows.push({
+      key: "collection",
+      kind: "row",
+      label: isBookmarks ? "Destination collection" : "Default collection",
+      value: collectionName ?? "None",
+    });
+  }
+
+  if (isAutoSync) {
+    rows.push({
+      key: "deleted",
+      kind: "row",
+      label: "Removed from browser",
+      value: getDeletedItemBehaviorLabel(deletedItemBehavior),
+    });
+  }
+
+  return rows;
+}
+
 function getOrganizationLabel(value: FolderOrganization) {
-  return value === "preserve" ? "Preserve Chrome folders" : "Add everything to one collection";
+  return value === "preserve" ? "Preserve browser folders" : "Add everything to one collection";
 }
 
 function getDeletedItemBehaviorLabel(value: DeletedItemBehavior) {
@@ -206,7 +276,7 @@ function getDeletedItemBehaviorLabel(value: DeletedItemBehavior) {
 }
 
 function getSelectedBookmarkCount(
-  folders: ChromeBookmarkFolder[],
+  folders: BrowserBookmarkFolder[],
   selectedFolderIds: string[],
 ): number {
   let total = 0;

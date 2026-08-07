@@ -38,7 +38,7 @@ export const XExtensionOption = ({
     <>
       <div className="mb-3">
         {[
-          "Install the Tobira extension from the Chrome Web Store",
+          "Install the Tobira extension from your browser's extension store",
           "Log in to X - the extension captures your active session",
           "Click verify - Tobira confirms your identity without moving any data",
         ].map((step, i) => (

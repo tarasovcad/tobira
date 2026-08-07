@@ -56,8 +56,8 @@ export const FAKE_CONNECTED_ACCOUNTS: ConnectedAccount[] = [
   },
   {
     id: "acc_4",
-    provider: "Chrome",
-    account: "Work Profile (chrome@tobira.dev)",
+    provider: "Browser",
+    account: "Work Profile",
     mode: "automatic",
     lastSync: "1h ago",
     itemsImported: 3412,

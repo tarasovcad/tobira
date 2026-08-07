@@ -13,40 +13,42 @@ import {
   SheetTitle,
 } from "@/components/ui/coss/sheet";
 import {useSyncSetupStore} from "@/store/use-sync-setup-store";
-import {ChromeAboutStep} from "./BrowserAboutStep";
-import {BrowserStep} from "./BrowserStep";
-import {ChromeConnectStep} from "./BrowserConnectStep";
-import {ChromePreferencesStep} from "./BrowserPreferencesStep";
-import {ChromeReviewStep} from "./BrowserReviewStep";
-import {ChromeSetupStepper, type ChromeSetupStep} from "./BrowserSetupStepper";
-import {isChromeBookmarksSource, useChromeSetupStore} from "./use-browser-setup-store";
+import {BrowserAboutStep} from "./BrowserAboutStep";
+import {BrowserConnectStep} from "./BrowserConnectStep";
+import {BrowserContentStep} from "./BrowserContentStep";
+import {BrowserPreferencesStep} from "./BrowserPreferencesStep";
+import {BrowserReviewStep} from "./BrowserReviewStep";
+import {BrowserSetupStepper, type BrowserSetupStep} from "./BrowserSetupStepper";
+import {isBrowserBookmarksSource, useBrowserSetupStore} from "./use-browser-setup-store";
 
 const BACK_BUTTON_TEXT = ["Cancel", "Back", "Back", "Back", "Back"];
 const NEXT_BUTTON_TEXT = ["Connect", "Next", "Next", "Next", "Finish"];
 const RESET_DELAY_MS = 350;
 
-export function ChromeSyncSetupSheet({userId}: {userId?: string | null}) {
-  const isOpen = useSyncSetupStore((state) => state.isOpen && state.provider?.name === "Chrome");
+export function BrowserSyncSetupSheet({userId}: {userId?: string | null}) {
+  const isOpen = useSyncSetupStore((state) => state.isOpen && state.provider?.name === "Browser");
   const setIsOpen = useSyncSetupStore((state) => state.setIsOpen);
-  const resetChromeSetup = useChromeSetupStore((state) => state.reset);
-  const connectionStatus = useChromeSetupStore((state) => state.connectionStatus);
-  const selectedSource = useChromeSetupStore((state) => state.selectedSource);
-  const selectedFolderIds = useChromeSetupStore((state) => state.preferences.selectedFolderIds);
-  const folderOrganization = useChromeSetupStore((state) => state.preferences.folderOrganization);
-  const defaultCollectionId = useChromeSetupStore((state) => state.preferences.defaultCollectionId);
-  const bookmarkFolders = useChromeSetupStore((state) => state.bookmarkFolders);
-  const [currentStep, setCurrentStep] = useState<ChromeSetupStep>(1);
+  const resetBrowserSetup = useBrowserSetupStore((state) => state.reset);
+  const connectionStatus = useBrowserSetupStore((state) => state.connectionStatus);
+  const selectedSource = useBrowserSetupStore((state) => state.selectedSource);
+  const selectedFolderIds = useBrowserSetupStore((state) => state.preferences.selectedFolderIds);
+  const folderOrganization = useBrowserSetupStore((state) => state.preferences.folderOrganization);
+  const defaultCollectionId = useBrowserSetupStore(
+    (state) => state.preferences.defaultCollectionId,
+  );
+  const bookmarkFolders = useBrowserSetupStore((state) => state.bookmarkFolders);
+  const [currentStep, setCurrentStep] = useState<BrowserSetupStep>(1);
   const resetTimeoutRef = useRef<number | null>(null);
   const hasValidFolderSelection = selectedFolderIds.some((id) =>
     bookmarkFolders.some((folder) => folder.id === id && folder.directCount > 0),
   );
   const requiresCollectionSelection =
-    isChromeBookmarksSource(selectedSource) && folderOrganization === "single-collection";
+    isBrowserBookmarksSource(selectedSource) && folderOrganization === "single-collection";
   const hasValidCollectionSelection = !requiresCollectionSelection || defaultCollectionId !== null;
   const isNextDisabled =
     (currentStep === 2 && connectionStatus !== "verified") ||
     (currentStep === 4 &&
-      isChromeBookmarksSource(selectedSource) &&
+      isBrowserBookmarksSource(selectedSource) &&
       (!hasValidFolderSelection || !hasValidCollectionSelection));
 
   const handleOpenChange = (open: boolean) => {
@@ -59,7 +61,7 @@ export function ChromeSyncSetupSheet({userId}: {userId?: string | null}) {
     if (!open) {
       resetTimeoutRef.current = window.setTimeout(() => {
         setCurrentStep(1);
-        resetChromeSetup();
+        resetBrowserSetup();
         resetTimeoutRef.current = null;
       }, RESET_DELAY_MS);
     }
@@ -71,7 +73,7 @@ export function ChromeSyncSetupSheet({userId}: {userId?: string | null}) {
       return;
     }
 
-    setCurrentStep((currentStep - 1) as ChromeSetupStep);
+    setCurrentStep((currentStep - 1) as BrowserSetupStep);
   };
 
   const handleNext = () => {
@@ -82,7 +84,7 @@ export function ChromeSyncSetupSheet({userId}: {userId?: string | null}) {
       return;
     }
 
-    setCurrentStep((currentStep + 1) as ChromeSetupStep);
+    setCurrentStep((currentStep + 1) as BrowserSetupStep);
   };
 
   return (
@@ -94,13 +96,13 @@ export function ChromeSyncSetupSheet({userId}: {userId?: string | null}) {
         </SheetHeader>
         <SheetPanel className="flex flex-col gap-6 p-0">
           <div className="border-border border-b">
-            <ChromeSetupStepper currentStep={currentStep} />
+            <BrowserSetupStepper currentStep={currentStep} />
           </div>
-          {currentStep === 1 ? <ChromeAboutStep /> : null}
-          {currentStep === 2 ? <BrowserStep userId={userId} /> : null}
-          {currentStep === 3 ? <ChromeConnectStep /> : null}
-          {currentStep === 4 ? <ChromePreferencesStep userId={userId} /> : null}
-          {currentStep === 5 ? <ChromeReviewStep userId={userId} /> : null}
+          {currentStep === 1 ? <BrowserAboutStep /> : null}
+          {currentStep === 2 ? <BrowserConnectStep userId={userId} /> : null}
+          {currentStep === 3 ? <BrowserContentStep /> : null}
+          {currentStep === 4 ? <BrowserPreferencesStep userId={userId} /> : null}
+          {currentStep === 5 ? <BrowserReviewStep userId={userId} /> : null}
         </SheetPanel>
         <SheetFooter>
           <Button type="button" variant="ghost" onClick={handleBack}>

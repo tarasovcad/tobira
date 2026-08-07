@@ -53,6 +53,13 @@ const SAVE_SELECTED_TABS_MENU_ID = "save-selected-tabs-to-tobira";
 const SAVE_CURRENT_PAGE_COMMAND = "save-current-page";
 const TOBIRA_BULK_WEBSITE_MAX_URLS = 10;
 
+const TOBIRA_BROWSER_ACCESS_PERMISSIONS = [
+  "bookmarks",
+  "tabs",
+  "tabGroups",
+  "readingList",
+] as const;
+
 type TabContextMenuProperties = {
   id: string;
   title: string;
@@ -409,7 +416,8 @@ async function handleBackgroundMessage(
     return tobiraConnectionManager.getState();
   }
   if (type === "TOBIRA_VERIFY_CONNECTION") {
-    return tobiraConnectionManager.verifyConnection();
+    const response = await tobiraConnectionManager.verifyConnection();
+    return { ...response, browserAccess: await hasBrowserAccess() };
   }
   if (type === "TOBIRA_GET_BOOKMARK_FOLDERS") {
     return getBookmarkFolders(sender);
@@ -440,6 +448,16 @@ async function handleBackgroundMessage(
   }
 
   return undefined;
+}
+
+async function hasBrowserAccess(): Promise<boolean> {
+  try {
+    return await browser.permissions.contains({
+      permissions: [...TOBIRA_BROWSER_ACCESS_PERMISSIONS],
+    });
+  } catch {
+    return false;
+  }
 }
 
 async function getBookmarkFolders(

@@ -4,10 +4,10 @@ import {Fragment, type ComponentType} from "react";
 
 import {cn} from "@/lib/utils";
 
-export type ChromeSetupStep = 1 | 2 | 3 | 4 | 5;
+export type BrowserSetupStep = 1 | 2 | 3 | 4 | 5;
 
-const CHROME_STEPS: {
-  id: ChromeSetupStep;
+const BROWSER_STEPS: {
+  id: BrowserSetupStep;
   label: string;
   icon: ComponentType<{className?: string}>;
 }[] = [
@@ -37,6 +37,7 @@ const CHROME_STEPS: {
     label: "Browser",
     icon: ({className}) => (
       <svg
+        className={className}
         width="14"
         height="14"
         viewBox="0 0 14 14"
@@ -45,16 +46,16 @@ const CHROME_STEPS: {
         <path
           d="M12.25 7C12.25 9.89952 9.89952 12.25 7 12.25C4.10051 12.25 1.75 9.89952 1.75 7C1.75 4.10051 4.10051 1.75 7 1.75C9.89952 1.75 12.25 4.10051 12.25 7Z"
           stroke="currentColor"
-          strokeWidth="1.3"
+          strokeWidth="1.2"
           strokeLinecap="square"
         />
         <path
           d="M7.00016 12.25C5.87258 12.25 4.9585 9.89952 4.9585 7C4.9585 4.10051 5.87258 1.75 7.00016 1.75C8.12775 1.75 9.04183 4.10051 9.04183 7C9.04183 9.89952 8.12775 12.25 7.00016 12.25Z"
           stroke="currentColor"
-          strokeWidth="1.3"
+          strokeWidth="1.2"
           strokeLinecap="square"
         />
-        <path d="M12.25 7H1.75" stroke="currentColor" strokeWidth="1.3" strokeLinecap="square" />
+        <path d="M12.25 7H1.75" stroke="currentColor" strokeWidth="1.2" strokeLinecap="square" />
       </svg>
     ),
   },
@@ -63,6 +64,7 @@ const CHROME_STEPS: {
     label: "Content",
     icon: ({className}) => (
       <svg
+        className={className}
         width="14"
         height="14"
         viewBox="0 0 14 14"
@@ -109,14 +111,14 @@ const CHROME_STEPS: {
   },
 ];
 
-export function ChromeSetupStepper({currentStep}: {currentStep: ChromeSetupStep}) {
+export function BrowserSetupStepper({currentStep}: {currentStep: BrowserSetupStep}) {
   return (
     <div className="flex w-full items-center px-4 py-4 sm:px-6">
-      {CHROME_STEPS.map((step, index) => {
+      {BROWSER_STEPS.map((step, index) => {
         const isCompleted = step.id < currentStep;
         const isActive = step.id === currentStep;
         const isUpcoming = step.id > currentStep;
-        const isLast = index === CHROME_STEPS.length - 1;
+        const isLast = index === BROWSER_STEPS.length - 1;
         const Icon = step.icon;
 
         return (

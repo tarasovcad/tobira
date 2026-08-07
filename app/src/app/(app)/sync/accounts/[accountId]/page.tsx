@@ -39,9 +39,9 @@ const FAKE_ACCOUNTS: Record<string, AccountHeaderData> = {
   },
   acc_4: {
     id: "acc_4",
-    provider: "Chrome",
+    provider: "Browser",
     providerImage: "/socials/chrome.svg",
-    username: "Work Profile (chrome@tobira.dev)",
+    username: "Work Profile",
     status: "healthy",
     connectedSince: "April 1, 2025",
     lastSync: "1 hour ago",
