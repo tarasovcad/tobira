@@ -359,8 +359,8 @@ function SyncActivityRow({item, dayLabel}: {item: SyncActivityItem; dayLabel: st
   const syncedCount = item.status === "success" ? getSyncedItemCount(item.items) : null;
 
   return (
-    <AccordionItem value={item.id} className="border-border/80">
-      <div className="hover:bg-muted/80 relative px-0 transition-none!">
+    <AccordionItem value={item.id} className="border-border/80 -mx-4">
+      <div className="hover:bg-muted/80 relative px-4 transition-none!">
         <div className="absolute top-0 bottom-0 left-0 w-px" />
         {dayLabel ? <div className="text-muted-foreground pt-3 text-sm">{dayLabel}</div> : null}
 

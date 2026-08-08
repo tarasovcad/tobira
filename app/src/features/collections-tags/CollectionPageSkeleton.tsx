@@ -1,5 +1,6 @@
 import {SelectionModeButton} from "@/components/bookmark/SelectionModeButton";
 import {PageHeader} from "@/components/ui/app/page/PageHeader";
+import {CenteredPageLayout} from "@/components/ui/app/page/CenteredPageLayout";
 import {Button} from "@/components/ui/coss/button";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/coss/input-group";
 import {Skeleton} from "@/components/ui/coss/skeleton";
@@ -8,100 +9,90 @@ const stats = ["Collections", "Saved items", "Updated this week"];
 
 export function CollectionPageSkeleton() {
   return (
-    <div className="flex h-full w-full overflow-auto">
-      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-scroll py-12">
-        <div className="mx-auto max-w-[calc(840px+16px+16px)] space-y-10">
-          <div className="px-4">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <PageHeader
-                title="Collections"
-                description="Organize your bookmarks into logical groups for better structure and discoverability."
-              />
-              <div className="flex items-center gap-2">
-                <Button variant="outline" className="w-fit">
-                  <AddCollectionIcon />
-                  Add collection
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="w-fit"
-                  aria-label="Collection actions">
-                  <CollectionActionsIcon />
-                </Button>
-              </div>
-            </div>
-
-            <div className="border-border mt-4 flex flex-wrap items-center gap-5.5 border-t pt-4">
-              {stats.map((stat, index) => (
-                <div key={stat} className="contents">
-                  {index > 0 && <div className="bg-border h-7 w-px" aria-hidden />}
-                  <StatSkeleton label={stat} />
-                </div>
-              ))}
-            </div>
+    <CenteredPageLayout>
+      <div className="px-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <PageHeader
+            title="Collections"
+            description="Organize your bookmarks into logical groups for better structure and discoverability."
+          />
+          <div className="flex items-center gap-2">
+            <Button variant="outline" className="w-fit">
+              <AddCollectionIcon />
+              Add collection
+            </Button>
+            <Button variant="outline" size="icon" className="w-fit" aria-label="Collection actions">
+              <CollectionActionsIcon />
+            </Button>
           </div>
+        </div>
 
-          <section className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-4">
-              <h4 className="text-base font-[550]">
-                <span className="text-foreground/95 inline-flex items-center">
-                  Your collections
-                </span>
-              </h4>
-
-              <div className="flex items-center gap-2">
-                <InputGroup className="w-full max-w-[320px]">
-                  <InputGroupInput
-                    aria-label="Search collections"
-                    placeholder="Search collections"
-                    type="search"
-                    autoComplete="off"
-                    readOnly
-                  />
-                  <InputGroupAddon>
-                    <SearchIcon />
-                  </InputGroupAddon>
-                </InputGroup>
-                <SelectionModeButton selectionMode={false} />
-                <Button variant="outline" size="default">
-                  <FilterIcon />
-                  Filter
-                </Button>
-              </div>
+        <div className="border-border mt-4 flex flex-wrap items-center gap-5.5 border-t pt-4">
+          {stats.map((stat, index) => (
+            <div key={stat} className="contents">
+              {index > 0 && <div className="bg-border h-7 w-px" aria-hidden />}
+              <StatSkeleton label={stat} />
             </div>
-
-            <div className="pt-0.5">
-              {Array.from({length: 8}, (_, index) => (
-                <div
-                  key={index}
-                  className="border-border/80 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b px-4 py-3 last:border-b-0 md:grid-cols-[minmax(0,1fr)_90px_auto] xl:grid-cols-[minmax(0,1fr)_280px_90px_auto]">
-                  <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <Skeleton className="size-4.5 shrink-0 rounded-full" />
-                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                      <Skeleton className="h-4.5 w-32" />
-                      <Skeleton className="h-4.5 w-20" />
-                    </div>
-                  </div>
-
-                  <div className="hidden min-w-0 xl:block">
-                    <Skeleton className="h-4.5 w-52" />
-                  </div>
-
-                  <div className="hidden min-w-0 md:block">
-                    <Skeleton className="h-4.5 w-14" />
-                  </div>
-
-                  <div className="relative z-10 flex h-[28px] shrink-0 items-center gap-1.5">
-                    <Skeleton className="size-6" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
+          ))}
         </div>
       </div>
-    </div>
+
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4">
+          <h4 className="text-base font-[550]">
+            <span className="text-foreground/95 inline-flex items-center">Your collections</span>
+          </h4>
+
+          <div className="flex items-center gap-2">
+            <InputGroup className="w-full max-w-[320px]">
+              <InputGroupInput
+                aria-label="Search collections"
+                placeholder="Search collections"
+                type="search"
+                autoComplete="off"
+                readOnly
+              />
+              <InputGroupAddon>
+                <SearchIcon />
+              </InputGroupAddon>
+            </InputGroup>
+            <SelectionModeButton selectionMode={false} />
+            <Button variant="outline" size="default">
+              <FilterIcon />
+              Filter
+            </Button>
+          </div>
+        </div>
+
+        <div className="pt-0.5">
+          {Array.from({length: 8}, (_, index) => (
+            <div
+              key={index}
+              className="border-border/80 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b px-4 py-3 last:border-b-0 md:grid-cols-[minmax(0,1fr)_90px_auto] xl:grid-cols-[minmax(0,1fr)_280px_90px_auto]">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <Skeleton className="size-4.5 shrink-0 rounded-full" />
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                  <Skeleton className="h-4.5 w-32" />
+                  <Skeleton className="h-4.5 w-20" />
+                </div>
+              </div>
+
+              <div className="hidden min-w-0 xl:block">
+                <Skeleton className="h-4.5 w-52" />
+              </div>
+
+              <div className="hidden min-w-0 md:block">
+                <Skeleton className="h-4.5 w-14" />
+              </div>
+
+              <div className="relative z-10 flex h-[28px] shrink-0 items-center gap-1.5">
+                <Skeleton className="size-6" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </CenteredPageLayout>
   );
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import {ScrollArea} from "@/components/ui/coss/scroll-area";
+import {CenteredPageLayout} from "@/components/ui/app/page/CenteredPageLayout";
 
 import GeneralSettings from "./tabs/GeneralSettings";
 import PersonalizationSettings from "./tabs/PersonalizationSettings";
@@ -18,19 +18,13 @@ export function SettingsContent({
   extensionConnections: ExtensionConnection[];
 }) {
   return (
-    <div className="flex h-full min-h-0 w-full">
-      <ScrollArea className="min-h-0 flex-1 **:data-[slot=scroll-area-scrollbar]:m-0.5 [&_[data-orientation=horizontal]]:hidden">
-        <div className="px-5 py-12 pb-15">
-          <div className="mx-auto max-w-[840px]">
-            {activeTag === "general" && <GeneralSettings />}
-            {activeTag === "personalization" && <PersonalizationSettings />}
-            {activeTag === "account" && (
-              <AccountSettings email={accountEmail} extensionConnections={extensionConnections} />
-            )}
-            {activeTag === "data" && <DataSettings />}
-          </div>
-        </div>
-      </ScrollArea>
-    </div>
+    <CenteredPageLayout className="px-4">
+      {activeTag === "general" && <GeneralSettings />}
+      {activeTag === "personalization" && <PersonalizationSettings />}
+      {activeTag === "account" && (
+        <AccountSettings email={accountEmail} extensionConnections={extensionConnections} />
+      )}
+      {activeTag === "data" && <DataSettings />}
+    </CenteredPageLayout>
   );
 }

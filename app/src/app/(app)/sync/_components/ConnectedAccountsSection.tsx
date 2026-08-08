@@ -194,7 +194,7 @@ function ConnectedAccountRow({account}: {account: ConnectedAccount}) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <div className="border-border/80 hover:bg-muted/80 group relative flex items-center gap-3 border-b px-5 py-2.5 pr-12 transition-none! last:border-b-0">
+    <div className="border-border/80 hover:bg-muted/80 group relative -mx-4 flex items-center gap-3 border-b px-4 py-2.5 pr-12 transition-none! last:border-b-0">
       <Link
         href={`/sync/accounts/${account.id}`}
         className="absolute inset-0 outline-none focus-visible:ring-0! focus-visible:outline-none"

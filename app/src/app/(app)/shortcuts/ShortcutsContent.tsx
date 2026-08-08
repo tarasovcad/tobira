@@ -3,9 +3,9 @@
 import {useDeferredValue, useState} from "react";
 import type {ReactNode} from "react";
 import {PageHeader} from "@/components/ui/app/page/PageHeader";
+import {CenteredPageLayout} from "@/components/ui/app/page/CenteredPageLayout";
 import {Button} from "@/components/ui/coss/button";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/coss/input-group";
-import {ScrollArea} from "@/components/ui/coss/scroll-area";
 
 type Shortcut = {
   action: string;
@@ -474,56 +474,55 @@ export default function ShortcutsContent({platform}: {platform: Platform}) {
     .filter((section) => section.shortcuts.length > 0);
 
   return (
-    <div className="flex h-full w-full">
-      <ScrollArea className="min-h-0 flex-1" viewportProps={{tabIndex: -1}}>
-        <div className="mx-auto my-12 flex max-w-4xl flex-col gap-6 px-4 sm:px-6">
-          <PageHeader
-            title="Keyboard shortcuts"
-            description="Work faster in Tobira with shortcuts for navigation, media, editing, and the browser extension."
-          />
-          <InputGroup aria-label="Search keyboard shortcuts">
-            <InputGroupAddon>
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg">
-                <path
-                  d="M13.3333 13.3333L10.751 10.751M10.751 10.751C11.6257 9.87633 12.1667 8.668 12.1667 7.33333C12.1667 4.66396 10.0027 2.5 7.33333 2.5C4.66396 2.5 2.5 4.66396 2.5 7.33333C2.5 10.0027 4.66396 12.1667 7.33333 12.1667C8.668 12.1667 9.87633 11.6257 10.751 10.751Z"
-                  stroke="currentColor"
-                  strokeWidth="1"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </InputGroupAddon>
-            <InputGroupInput
-              aria-label="Search keyboard shortcuts"
-              placeholder="Search shortcuts"
-              type="search"
-              value={query}
-              className="w-full"
-              onChange={(event) => setQuery(event.target.value)}
+    <CenteredPageLayout
+      viewportProps={{tabIndex: -1}}
+      spacing="flex flex-col gap-6"
+      className="px-4">
+      <PageHeader
+        title="Keyboard shortcuts"
+        description="Work faster in Tobira with shortcuts for navigation, media, editing, and the browser extension."
+      />
+      <InputGroup aria-label="Search keyboard shortcuts">
+        <InputGroupAddon>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M13.3333 13.3333L10.751 10.751M10.751 10.751C11.6257 9.87633 12.1667 8.668 12.1667 7.33333C12.1667 4.66396 10.0027 2.5 7.33333 2.5C4.66396 2.5 2.5 4.66396 2.5 7.33333C2.5 10.0027 4.66396 12.1667 7.33333 12.1667C8.668 12.1667 9.87633 11.6257 10.751 10.751Z"
+              stroke="currentColor"
+              strokeWidth="1"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
-          </InputGroup>
-          {filteredSections.length > 0 ? (
-            <div className="flex flex-col gap-11">
-              {filteredSections.map((section) => (
-                <ShortcutSection key={section.title} {...section} platform={platform} />
-              ))}
-            </div>
-          ) : (
-            <div className="bg-card rounded-lg border px-5 py-12 text-center">
-              <p className="text-foreground text-sm font-medium">No shortcuts found</p>
-              <p className="text-muted-foreground mt-1 text-sm">
-                Try searching for an action, key, or feature.
-              </p>
-            </div>
-          )}
+          </svg>
+        </InputGroupAddon>
+        <InputGroupInput
+          aria-label="Search keyboard shortcuts"
+          placeholder="Search shortcuts"
+          type="search"
+          value={query}
+          className="w-full"
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </InputGroup>
+      {filteredSections.length > 0 ? (
+        <div className="flex flex-col gap-11">
+          {filteredSections.map((section) => (
+            <ShortcutSection key={section.title} {...section} platform={platform} />
+          ))}
         </div>
-      </ScrollArea>
-    </div>
+      ) : (
+        <div className="bg-card rounded-lg border px-5 py-12 text-center">
+          <p className="text-foreground text-sm font-medium">No shortcuts found</p>
+          <p className="text-muted-foreground mt-1 text-sm">
+            Try searching for an action, key, or feature.
+          </p>
+        </div>
+      )}
+    </CenteredPageLayout>
   );
 }
