@@ -778,6 +778,7 @@ function CollectionRow({
   const collectionColor = collection.color?.hex ?? "#38bdf8";
   const collectionColorOpacity = (collection.color?.opacity ?? 100) / 100;
   const selectionDelay = Math.min(selectionIndex * 20, 120);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <ContextMenu>
@@ -809,7 +810,7 @@ function CollectionRow({
           onOpen();
         }}
         className={cn(
-          "group/collection-row border-border/80 hover:bg-muted/80 focus-visible:bg-muted! relative grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b px-4 py-3 transition-none! outline-none last:border-b-0 md:grid-cols-[minmax(0,1fr)_90px_auto] xl:grid-cols-[minmax(0,1fr)_280px_90px_auto]",
+          "group/collection-row border-border/80 hover:bg-muted/80 focus-visible:bg-muted! relative grid w-full cursor-pointer grid-cols-[minmax(0,1fr)] items-center gap-3 border-b px-4 py-2.75 pr-12 transition-none! outline-none last:border-b-0 md:grid-cols-[minmax(0,1fr)_72px] xl:grid-cols-[minmax(0,1fr)_280px_72px]",
           isSelected && "bg-muted/60",
         )}>
         <div className="flex min-w-0 flex-1 items-center">
@@ -852,23 +853,27 @@ function CollectionRow({
           </div>
         </div>
 
-        <div className="text-muted-foreground hidden min-w-0 text-sm xl:block">
+        <div className="text-muted-foreground hidden min-w-0 text-sm xl:col-start-2 xl:row-start-1 xl:block">
           <p className="truncate">{collection.description}</p>
         </div>
 
-        <div className="text-muted-foreground hidden min-w-0 text-left text-sm md:block">
+        <div className="text-muted-foreground hidden min-w-0 text-right text-sm whitespace-nowrap md:col-start-2 md:row-start-1 md:block xl:col-start-3">
           {collection.itemCount} {collection.itemCount === 1 ? "item" : "items"}
         </div>
 
-        <div className="relative z-10 flex shrink-0 items-center gap-1.5">
-          <Menu>
+        <div
+          className={cn(
+            "pointer-events-none absolute top-1.5 right-2 z-10 flex items-center opacity-0 group-hover/collection-row:pointer-events-auto group-hover/collection-row:opacity-100 has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:opacity-100",
+            menuOpen && "pointer-events-auto opacity-100",
+          )}>
+          <Menu open={menuOpen} onOpenChange={setMenuOpen}>
             <MenuTrigger
               aria-label={`More options for ${collection.name}`}
               render={
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="icon-sm"
-                  className="data-pressed:bg-accent-foreground [:hover,[data-pressed]]:bg-muted-strong! hit-area-2! size-7"
+                  className="size-7"
                   onClick={(event) => event.stopPropagation()}
                 />
               }>

@@ -381,18 +381,18 @@ function ShortcutKeys({
 
 function ShortcutRow({action, keys, platform, separator}: Shortcut & {platform: Platform}) {
   return (
-    <li className="flex flex-col gap-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+    <li className="group/shortcut-row hover:bg-muted/80 relative flex flex-col gap-3 px-4 py-2.75 pr-12 transition-none! sm:flex-row sm:items-center sm:justify-between sm:gap-6">
       <div className="min-w-0">
         <p className="text-foreground text-sm font-medium">{action}</p>
       </div>
-      <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-end">
+      <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
         <ShortcutKeys keys={keys} platform={platform} separator={separator} />
-        {/*<div className="flex shrink-0 items-center gap-2">
+        <div className="pointer-events-none absolute top-1/2 right-2 z-10 flex -translate-y-1/2 items-center opacity-0 group-hover/shortcut-row:pointer-events-auto group-hover/shortcut-row:opacity-100 has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:opacity-100">
           <Button
-            variant="ghost"
-            size="icon-xs"
+            variant="outline"
+            size="icon-sm"
             aria-label={`Reset ${action} shortcut`}
-            className="bg-muted-foreground/7 text-foreground/80 hover:bg-muted hover:text-foreground! [&_svg]:size-4!">
+            className="size-6.5 sm:size-6.5">
             <svg
               width="16"
               height="16"
@@ -407,26 +407,7 @@ function ShortcutRow({action, keys, platform, separator}: Shortcut & {platform: 
               />
             </svg>
           </Button>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={`Delete ${action} shortcut`}
-            className="bg-muted-foreground/7 text-foreground/80 hover:bg-muted hover:text-foreground! [&_svg]:size-4!">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg">
-              <path
-                fillRule="evenodd"
-                clipRule="evenodd"
-                d="M5.24552 3.33334H2.1665C1.89036 3.33334 1.6665 3.5572 1.6665 3.83334C1.6665 4.10948 1.89036 4.33334 2.1665 4.33334H2.66648C2.6665 4.34494 2.66691 4.35662 2.66773 4.36836L3.22761 12.3418C3.31956 13.6513 4.40871 14.6667 5.72147 14.6667H10.2782C11.591 14.6667 12.6801 13.6513 12.772 12.3418L13.332 4.36836C13.3328 4.35662 13.3332 4.34494 13.3332 4.33334H13.8332C14.1093 4.33334 14.3332 4.10948 14.3332 3.83334C14.3332 3.5572 14.1093 3.33334 13.8332 3.33334H10.7542C10.4542 2.09005 9.33524 1.16667 7.9999 1.16667C6.66455 1.16667 5.5455 2.09005 5.24552 3.33334ZM6.2914 3.33334H9.70837C9.4417 2.65056 8.77704 2.16667 7.9999 2.16667C7.2227 2.16667 6.55804 2.65056 6.2914 3.33334ZM6.6665 6.50001C6.94264 6.50001 7.1665 6.72387 7.1665 7.00001V10.8333C7.1665 11.1095 6.94264 11.3333 6.6665 11.3333C6.39036 11.3333 6.1665 11.1095 6.1665 10.8333V7.00001C6.1665 6.72387 6.39036 6.50001 6.6665 6.50001ZM9.33317 6.50001C9.6093 6.50001 9.83317 6.72387 9.83317 7.00001V10.8333C9.83317 11.1095 9.6093 11.3333 9.33317 11.3333C9.05704 11.3333 8.83317 11.1095 8.83317 10.8333V7.00001C8.83317 6.72387 9.05704 6.50001 9.33317 6.50001Z"
-                fill="currentColor"
-              />
-            </svg>
-          </Button>
-        </div>*/}
+        </div>
       </div>
     </li>
   );
@@ -435,7 +416,7 @@ function ShortcutRow({action, keys, platform, separator}: Shortcut & {platform: 
 function ShortcutSection({title, shortcuts, platform}: ShortcutSection & {platform: Platform}) {
   return (
     <section aria-labelledby={`${title.toLowerCase().replaceAll(" ", "-")}-heading`}>
-      <div className="mb-4">
+      <div className="mb-4 px-4">
         <h2
           id={`${title.toLowerCase().replaceAll(" ", "-")}-heading`}
           className="text-foreground/95 text-[16px] font-[550]">
@@ -474,41 +455,42 @@ export default function ShortcutsContent({platform}: {platform: Platform}) {
     .filter((section) => section.shortcuts.length > 0);
 
   return (
-    <CenteredPageLayout
-      viewportProps={{tabIndex: -1}}
-      spacing="flex flex-col gap-6"
-      className="px-4">
-      <PageHeader
-        title="Keyboard shortcuts"
-        description="Work faster in Tobira with shortcuts for navigation, media, editing, and the browser extension."
-      />
-      <InputGroup aria-label="Search keyboard shortcuts">
-        <InputGroupAddon>
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M13.3333 13.3333L10.751 10.751M10.751 10.751C11.6257 9.87633 12.1667 8.668 12.1667 7.33333C12.1667 4.66396 10.0027 2.5 7.33333 2.5C4.66396 2.5 2.5 4.66396 2.5 7.33333C2.5 10.0027 4.66396 12.1667 7.33333 12.1667C8.668 12.1667 9.87633 11.6257 10.751 10.751Z"
-              stroke="currentColor"
-              strokeWidth="1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </InputGroupAddon>
-        <InputGroupInput
-          aria-label="Search keyboard shortcuts"
-          placeholder="Search shortcuts"
-          type="search"
-          value={query}
-          className="w-full"
-          onChange={(event) => setQuery(event.target.value)}
+    <CenteredPageLayout viewportProps={{tabIndex: -1}} spacing="flex flex-col gap-6">
+      <div className="px-4">
+        <PageHeader
+          title="Keyboard shortcuts"
+          description="Work faster in Tobira with shortcuts for navigation, media, editing, and the browser extension."
         />
-      </InputGroup>
+      </div>
+      <div className="px-4">
+        <InputGroup aria-label="Search keyboard shortcuts">
+          <InputGroupAddon>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M13.3333 13.3333L10.751 10.751M10.751 10.751C11.6257 9.87633 12.1667 8.668 12.1667 7.33333C12.1667 4.66396 10.0027 2.5 7.33333 2.5C4.66396 2.5 2.5 4.66396 2.5 7.33333C2.5 10.0027 4.66396 12.1667 7.33333 12.1667C8.668 12.1667 9.87633 11.6257 10.751 10.751Z"
+                stroke="currentColor"
+                strokeWidth="1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </InputGroupAddon>
+          <InputGroupInput
+            aria-label="Search keyboard shortcuts"
+            placeholder="Search shortcuts"
+            type="search"
+            value={query}
+            className="w-full"
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </InputGroup>
+      </div>
       {filteredSections.length > 0 ? (
         <div className="flex flex-col gap-11">
           {filteredSections.map((section) => (
@@ -516,7 +498,7 @@ export default function ShortcutsContent({platform}: {platform: Platform}) {
           ))}
         </div>
       ) : (
-        <div className="bg-card rounded-lg border px-5 py-12 text-center">
+        <div className="bg-card mx-4 rounded-lg border px-5 py-12 text-center">
           <p className="text-foreground text-sm font-medium">No shortcuts found</p>
           <p className="text-muted-foreground mt-1 text-sm">
             Try searching for an action, key, or feature.

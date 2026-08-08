@@ -68,25 +68,21 @@ export function CollectionPageSkeleton() {
           {Array.from({length: 8}, (_, index) => (
             <div
               key={index}
-              className="border-border/80 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b px-4 py-3 last:border-b-0 md:grid-cols-[minmax(0,1fr)_90px_auto] xl:grid-cols-[minmax(0,1fr)_280px_90px_auto]">
+              className="border-border/80 grid grid-cols-[minmax(0,1fr)] items-center gap-3 border-b px-4 py-2.5 pr-12 last:border-b-0 md:grid-cols-[minmax(0,1fr)_72px] xl:grid-cols-[minmax(0,1fr)_280px_72px]">
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <Skeleton className="size-4.5 shrink-0 rounded-full" />
+                <Skeleton className="size-5 shrink-0 rounded-full" />
                 <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                  <Skeleton className="h-4.5 w-32" />
+                  <Skeleton className="h-5 w-32" />
                   <Skeleton className="h-4.5 w-20" />
                 </div>
               </div>
 
-              <div className="hidden min-w-0 xl:block">
+              <div className="hidden min-w-0 xl:col-start-2 xl:row-start-1 xl:block">
                 <Skeleton className="h-4.5 w-52" />
               </div>
 
-              <div className="hidden min-w-0 md:block">
+              <div className="hidden min-w-0 md:col-start-2 md:row-start-1 md:block xl:col-start-3">
                 <Skeleton className="h-4.5 w-14" />
-              </div>
-
-              <div className="relative z-10 flex h-[28px] shrink-0 items-center gap-1.5">
-                <Skeleton className="size-6" />
               </div>
             </div>
           ))}
