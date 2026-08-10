@@ -12,7 +12,7 @@ import {Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator} from "@/component
 import {Tabs, TabsList, TabsTab} from "@/components/ui/coss/tabs";
 import {Tooltip, TooltipPopup, TooltipProvider, TooltipTrigger} from "@/components/ui/coss/tooltip";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/coss/input-group";
-import {getProviderByName, getProviderImage} from "../_lib/sync-providers";
+import {getProviderByName, getProviderImage, getProviderSlug} from "../_lib/sync-providers";
 import {syncModeLabel, SyncModeTooltipContent, type SyncMode} from "./SyncModeTooltipContent";
 
 export type ConnectionMode = SyncMode;
@@ -196,7 +196,7 @@ function ConnectedAccountRow({account}: {account: ConnectedAccount}) {
   return (
     <div className="border-border/80 hover:bg-muted/80 group relative -mx-4 flex items-center gap-3 border-b px-4 py-2.5 pr-12 transition-none! last:border-b-0">
       <Link
-        href={`/sync/accounts/${account.id}`}
+        href={`/sync/${getProviderSlug(account.provider)}/${account.id}/activity`}
         className="absolute inset-0 outline-none focus-visible:ring-0! focus-visible:outline-none"
         aria-label={`View ${account.provider} ${account.account}`}
       />

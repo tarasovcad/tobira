@@ -80,6 +80,14 @@ export function getProviderByName(name: string): Provider | null {
   );
 }
 
+export function getProviderSlug(name: string): string {
+  const normalizedName = name.trim().toLowerCase();
+  const provider = getProviderByName(name);
+  const alias = provider?.aliases?.find((candidate) => candidate.toLowerCase() === normalizedName);
+
+  return (alias ?? provider?.name ?? name).trim().toLowerCase().replace(/\s+/g, "-");
+}
+
 export function getProviderImage(provider: Provider, name?: string): string | null {
   const normalizedName = name?.trim().toLowerCase();
   const aliasIndex = normalizedName
