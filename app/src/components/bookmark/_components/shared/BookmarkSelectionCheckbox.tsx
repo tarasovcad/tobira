@@ -18,6 +18,7 @@ interface BookmarkSelectionControlProps {
   checked: boolean;
   selectionIndex: number;
   onCheckedChange?: (id: string, checked: boolean) => void;
+  selectionMode?: boolean;
   variant?: "inline" | "overlay";
   size?: BookmarkSelectionCheckboxSize;
   className?: string;
@@ -41,6 +42,7 @@ export default function BookmarkSelectionCheckbox({
   checked,
   selectionIndex,
   onCheckedChange,
+  selectionMode,
   variant = "inline",
   size = "default",
   className,
@@ -63,14 +65,12 @@ export default function BookmarkSelectionCheckbox({
         style={{transitionDelay: `${delay}ms`}}>
         <Checkbox
           checked={checked}
+          tabIndex={selectionMode === undefined ? undefined : selectionMode ? 0 : -1}
+          aria-hidden={selectionMode === false ? true : undefined}
           onCheckedChange={(next) => onCheckedChange?.(itemId, next === true)}
           onClick={(e) => e.stopPropagation()}
           aria-label={`Select ${title}`}
-          className={cn(
-            "focus-visible:ring-0 focus-visible:ring-offset-0",
-            sizeClass,
-            innerClassName,
-          )}
+          className={cn(sizeClass, innerClassName)}
         />
       </div>
     );
@@ -85,17 +85,15 @@ export default function BookmarkSelectionCheckbox({
       )}
       style={{transitionDelay: `${delay}ms`}}>
       <div className="min-w-0 overflow-hidden">
-        <div className={cn("flex items-center", paddingClassName)}>
+        <div className={cn("flex items-center px-1 py-1", paddingClassName)}>
           <Checkbox
             checked={checked}
+            tabIndex={selectionMode === undefined ? undefined : selectionMode ? 0 : -1}
+            aria-hidden={selectionMode === false ? true : undefined}
             onCheckedChange={(next) => onCheckedChange?.(itemId, next === true)}
             onClick={(e) => e.stopPropagation()}
             aria-label={`Select ${title}`}
-            className={cn(
-              "focus-visible:ring-0 focus-visible:ring-offset-0",
-              sizeClass,
-              innerClassName,
-            )}
+            className={cn(sizeClass, innerClassName)}
           />
         </div>
       </div>

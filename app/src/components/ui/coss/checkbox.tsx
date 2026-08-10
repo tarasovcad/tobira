@@ -2,6 +2,7 @@
 
 import {Checkbox as CheckboxPrimitive} from "@base-ui/react/checkbox";
 import {motion, type Variants} from "motion/react";
+import {useEffect, useRef} from "react";
 
 import {cn} from "@/lib/utils";
 
@@ -32,10 +33,16 @@ const DASH_VARIANTS: Variants = {
 };
 
 function Checkbox({className, ...props}: CheckboxPrimitive.Root.Props) {
+  const hasMounted = useRef(false);
+
+  useEffect(() => {
+    hasMounted.current = true;
+  }, []);
+
   return (
     <CheckboxPrimitive.Root
       className={cn(
-        "border-input bg-background focus-visible:ring-offset-background aria-invalid:border-destructive/36 focus-visible:aria-invalid:border-destructive/64 focus-visible:aria-invalid:ring-destructive/48 dark:not-data-checked:bg-input/32 dark:aria-invalid:ring-destructive/24 group relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-[.25rem] border shadow-xs/5 ring-[var(--highlight-hovered)] transition-shadow outline-none not-dark:bg-clip-padding before:pointer-events-none before:absolute before:inset-0 before:rounded-[3px] not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] focus-visible:ring-2 focus-visible:ring-offset-1 data-disabled:opacity-64 sm:size-4 dark:not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)] [[data-disabled],[data-checked],[aria-invalid]]:shadow-none",
+        "border-input bg-background focus-visible:ring-offset-background aria-invalid:border-destructive/36 focus-visible:aria-invalid:border-destructive/64 focus-visible:aria-invalid:ring-destructive/48 dark:not-data-checked:bg-input/32 dark:aria-invalid:ring-destructive/24 group ring-ring relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-[.25rem] border shadow-xs/5 transition-shadow outline-none not-dark:bg-clip-padding before:pointer-events-none before:absolute before:inset-0 before:rounded-[3px] not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] focus-visible:ring-2 focus-visible:ring-offset-1 data-disabled:opacity-64 sm:size-4 dark:not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)] [[data-disabled],[data-checked],[aria-invalid]]:shadow-none",
         className,
       )}
       data-slot="checkbox"
@@ -59,8 +66,8 @@ function Checkbox({className, ...props}: CheckboxPrimitive.Root.Props) {
                 xmlns="http://www.w3.org/2000/svg">
                 <motion.path
                   d="M5.252 12h13.496"
-                  initial="unchecked"
-                  animate="checked"
+                  initial={hasMounted.current ? "unchecked" : false}
+                  animate={state.indeterminate ? "checked" : "unchecked"}
                   exit="unchecked"
                   variants={DASH_VARIANTS}
                 />
@@ -79,8 +86,8 @@ function Checkbox({className, ...props}: CheckboxPrimitive.Root.Props) {
                 xmlns="http://www.w3.org/2000/svg">
                 <motion.path
                   d="M5.252 12.7 10.2 18.63 18.748 5.37"
-                  initial="unchecked"
-                  animate="checked"
+                  initial={hasMounted.current ? "unchecked" : false}
+                  animate={state.checked ? "checked" : "unchecked"}
                   exit="unchecked"
                   variants={CHECK_VARIANTS}
                 />

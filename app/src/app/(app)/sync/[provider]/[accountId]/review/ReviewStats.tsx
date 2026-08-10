@@ -1,32 +1,16 @@
-export const reviewTotals = {
-  found: 342,
-  importing: 304,
-  existing: 31,
-  unavailable: 7,
-};
+import NumberFlow from "@number-flow/react";
 
-const segments = [
-  {
-    label: "Will import",
-    value: reviewTotals.importing,
-    color: "bg-highlight",
-    dotColor: "bg-highlight",
-  },
-  {
-    label: "Already in Tobira",
-    value: reviewTotals.existing,
-    color: "bg-muted-foreground/35",
-    dotColor: "bg-muted-foreground/50",
-  },
-  {
-    label: "Can't import",
-    value: reviewTotals.unavailable,
-    color: "bg-destructive/75",
-    dotColor: "bg-destructive/75",
-  },
-];
+export function ReviewStats({
+  selectedCount,
+  totalCount,
+  unavailableCount,
+}: {
+  selectedCount: number;
+  totalCount: number;
+  unavailableCount: number;
+}) {
+  const notImportingCount = Math.max(totalCount - unavailableCount - selectedCount, 0);
 
-export function ReviewStats() {
   return (
     <section className="border-border mt-4 border-t pt-4" aria-label="Bookmark import summary">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -34,44 +18,92 @@ export function ReviewStats() {
           <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
             WILL BE IMPORTED INTO TOBIRA
           </p>
-          <p className="text-foreground/95 text-[22px] font-[550] tracking-tight">
-            {reviewTotals.importing.toLocaleString()} bookmarks
+          <p className="text-foreground/95 text-[22px] font-[550] tracking-tight tabular-nums">
+            <NumberFlow value={selectedCount} /> {selectedCount === 1 ? "bookmark" : "bookmarks"}
           </p>
         </div>
-        <Legend className="justify-end" />
+        <Legend
+          selectedCount={selectedCount}
+          notImportingCount={notImportingCount}
+          unavailableCount={unavailableCount}
+        />
       </div>
-      <SegmentedBar />
+      <SelectionBar
+        selectedCount={selectedCount}
+        notImportingCount={notImportingCount}
+        unavailableCount={unavailableCount}
+        totalCount={totalCount}
+      />
     </section>
   );
 }
 
-function SegmentedBar() {
+function SelectionBar({
+  selectedCount,
+  notImportingCount,
+  unavailableCount,
+  totalCount,
+}: {
+  selectedCount: number;
+  notImportingCount: number;
+  unavailableCount: number;
+  totalCount: number;
+}) {
+  const barTotal = Math.max(totalCount, 1);
+
   return (
     <div
       className="bg-muted mt-3 flex h-2.5 w-full overflow-hidden rounded-full"
       role="img"
-      aria-label={`${reviewTotals.importing} will import, ${reviewTotals.existing} already in Tobira, and ${reviewTotals.unavailable} can't import`}>
-      {segments.map((segment) => (
-        <div
-          key={segment.label}
-          className={segment.color}
-          style={{width: `${(segment.value / reviewTotals.found) * 100}%`}}
-          aria-hidden
-        />
-      ))}
+      aria-label={`${selectedCount} selected, ${notImportingCount} not importing, and ${unavailableCount} can't be imported`}>
+      <div
+        className="bg-highlight h-full transition-[width] duration-300 ease-out"
+        style={{width: `${(selectedCount / barTotal) * 100}%`}}
+        aria-hidden
+      />
+      <div
+        className="bg-muted-foreground/35 h-full transition-[width] duration-300 ease-out"
+        style={{width: `${(notImportingCount / barTotal) * 100}%`}}
+        aria-hidden
+      />
+      <div
+        className="bg-destructive/75 h-full transition-[width] duration-300 ease-out"
+        style={{width: `${(unavailableCount / barTotal) * 100}%`}}
+        aria-hidden
+      />
     </div>
   );
 }
 
-function Legend({className = ""}: {className?: string}) {
+function Legend({
+  selectedCount,
+  notImportingCount,
+  unavailableCount,
+}: {
+  selectedCount: number;
+  notImportingCount: number;
+  unavailableCount: number;
+}) {
   return (
-    <div className={`flex flex-wrap gap-x-4 gap-y-2 ${className}`}>
-      {segments.map((segment) => (
-        <div key={segment.label} className="flex items-center gap-2 text-[13px]">
-          <span className={`size-2 ${segment.dotColor}`} aria-hidden />
-          <span className="text-muted-foreground">{segment.label}</span>
-        </div>
-      ))}
+    <div className="flex flex-wrap justify-end gap-x-4 gap-y-2 tabular-nums">
+      <div className="flex items-center gap-2 text-[13px]">
+        <span className="bg-highlight size-2" aria-hidden />
+        <span className="text-muted-foreground">
+          <NumberFlow value={selectedCount} /> selected
+        </span>
+      </div>
+      <div className="flex items-center gap-2 text-[13px]">
+        <span className="bg-muted-foreground/35 size-2" aria-hidden />
+        <span className="text-muted-foreground">
+          <NumberFlow value={notImportingCount} /> not importing
+        </span>
+      </div>
+      <div className="flex items-center gap-2 text-[13px]">
+        <span className="bg-destructive/75 size-2" aria-hidden />
+        <span className="text-muted-foreground">
+          <NumberFlow value={unavailableCount} /> can&apos;t be imported
+        </span>
+      </div>
     </div>
   );
 }

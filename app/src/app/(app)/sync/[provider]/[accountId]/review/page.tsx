@@ -1,15 +1,9 @@
 import type {Metadata} from "next";
-import Image from "next/image";
 import {notFound} from "next/navigation";
 import {CenteredPageLayout} from "@/components/ui/app/page/CenteredPageLayout";
-import {PageHeader} from "@/components/ui/app/page/PageHeader";
-import {cn} from "@/lib/utils";
 import {getProviderByName, getProviderImage, getProviderSlug} from "../../../_lib/sync-providers";
 import {ReviewBookmarksSection} from "./ReviewBookmarksSection";
-import {ReviewStats} from "./ReviewStats";
-
-const reviewDescription =
-  "Review the items synced from this account and choose what to add to your library. Nothing is added until you approve it.";
+import {ReviewPageHeader} from "./ReviewPageHeader";
 
 type ReviewPageProps = {
   params: Promise<{provider: string; accountId: string}>;
@@ -59,37 +53,8 @@ export default async function SyncReviewPage({params}: ReviewPageProps) {
     <CenteredPageLayout viewportProps={{tabIndex: -1}} className="px-4">
       <div>
         <ReviewPageHeader provider={provider} />
-        <ReviewStats />
         <ReviewBookmarksSection />
       </div>
     </CenteredPageLayout>
-  );
-}
-
-type ReviewProvider = NonNullable<ReturnType<typeof resolveReviewProvider>>;
-
-function ReviewPageHeader({provider}: {provider: ReviewProvider}) {
-  return (
-    <PageHeader
-      title={
-        <span className="inline-flex flex-wrap items-center gap-1.5">
-          <span>Review</span>
-          <span className="bg-background inline-flex items-center gap-1 rounded-full border px-1.5 py-px text-lg">
-            {provider.image ? (
-              <Image
-                src={provider.image}
-                alt=""
-                width={20}
-                height={20}
-                className={cn("size-5 shrink-0", provider.invertOnDark && "dark:invert")}
-              />
-            ) : null}
-            <span>{provider.displayName}</span>
-          </span>
-          <span>bookmarks</span>
-        </span>
-      }
-      description={reviewDescription}
-    />
   );
 }
