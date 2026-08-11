@@ -14,6 +14,7 @@ import {
   type AddPostBookmarkResult,
 } from "@/app/actions/bookmarks/create";
 import {addBulkWebsiteBookmarks} from "@/app/actions/bookmarks/addBulkWebsiteBookmarks";
+import {createCollection, type Collection} from "@/app/actions/collections";
 import {useBulkBookmarkState} from "@/store/use-bulk-bookmark-state";
 import {toastManager} from "@/components/ui/coss/toast";
 import type {BookmarkMediaItem} from "@/components/bookmark/types/metadata";
@@ -32,6 +33,7 @@ import {
   createAddBookmarkDefaultValues,
   type AddBookmarkFormValues,
 } from "../add-bookmark-schema";
+import type {CollectionFormValues} from "@/components/library/collection-schema";
 import {
   bookmarkCountQueryMatchesInput,
   bookmarkListQueryMatchesInput,
@@ -70,6 +72,7 @@ export function useAddBookmarkFlow({
   const [resetKey, setResetKey] = useState(0);
   const [mediaItems, setMediaItems] = useState<BookmarkMediaItem[]>([]);
   const [selectedMediaUrls, setSelectedMediaUrls] = useState<string[]>([]);
+  const [isCreatingCollection, setIsCreatingCollection] = useState(false);
   const queryClient = useQueryClient();
   const setBulkPendingCount = useBulkBookmarkState((state) => state.setPendingCount);
   const setBulkCreatedIds = useBulkBookmarkState((state) => state.setCreatedIds);
@@ -94,11 +97,42 @@ export function useAddBookmarkFlow({
     mode: "onChange",
   });
 
+  const createCollectionMutation = useMutation({
+    mutationFn: createCollection,
+    onSuccess: (createdCollection, variables) => {
+      trackClientEvent("collection_created", {
+        has_description: !!variables.description,
+      });
+      queryClient.setQueryData<Collection[]>(
+        homeMetadataKeys.collections(userId),
+        (currentCollections) => [
+          createdCollection,
+          ...(currentCollections ?? []).filter(({id}) => id !== createdCollection.id),
+        ],
+      );
+      queryClient.invalidateQueries({queryKey: homeMetadataKeys.collectionsRoot});
+      form.setValue("collectionId", createdCollection.id, {
+        shouldDirty: true,
+        shouldTouch: true,
+        shouldValidate: true,
+      });
+      setIsCreatingCollection(false);
+    },
+    onError: (err) => {
+      toastManager.add({
+        title: "Failed to create collection",
+        description: err instanceof Error ? err.message : "Unknown error",
+        type: "error",
+      });
+    },
+  });
+
   const collectionItems = useMemo(
     () =>
       collections.map((c) => ({
         label: c.name,
         value: c.id,
+        color: c.color,
       })),
     [collections],
   );
@@ -371,6 +405,15 @@ export function useAddBookmarkFlow({
     setStep(1);
     setMediaItems([]);
     setSelectedMediaUrls([]);
+    setIsCreatingCollection(false);
+  };
+
+  const handleCreateCollection = (data: CollectionFormValues) => {
+    createCollectionMutation.mutate({
+      name: data.name.trim(),
+      description: data.description?.trim() || undefined,
+      color: data.color,
+    });
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -425,6 +468,7 @@ export function useAddBookmarkFlow({
     step,
     mediaItems,
     selectedMediaUrls,
+    isCreatingCollection,
     toggleMediaUrl,
     form,
     resetKey,
@@ -435,6 +479,10 @@ export function useAddBookmarkFlow({
     handleOpenDialogClick,
     handleSubmitForm: form.handleSubmit(onSubmit),
     confirmMediaSelection,
+    startCreatingCollection: () => setIsCreatingCollection(true),
+    cancelCreatingCollection: () => setIsCreatingCollection(false),
+    handleCreateCollection,
+    createCollectionMutation,
   };
 
   function getDefaultValues() {

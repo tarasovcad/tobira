@@ -17,6 +17,7 @@ import {cn} from "@/lib/utils";
 import {AddBookmarkStep2MediaGrid} from "./_components/AddBookmarkStep2MediaGrid";
 import {useAddBookmarkFlow} from "./_hooks/use-add-bookmark-flow";
 import {AddBookmarkStep1Form} from "./_components/AddBookmarkStep1Form";
+import {AddBookmarkCreateCollectionStep} from "./_components/AddBookmarkCreateCollectionStep";
 
 const typeParamParser = parseAsStringLiteral(["website", "media", "post"] as const);
 
@@ -46,6 +47,7 @@ export function AddBookmarkDialog({
     step,
     mediaItems,
     selectedMediaUrls,
+    isCreatingCollection,
     toggleMediaUrl,
     form,
     resetKey,
@@ -56,6 +58,10 @@ export function AddBookmarkDialog({
     handleOpenDialogClick,
     handleSubmitForm,
     confirmMediaSelection,
+    startCreatingCollection,
+    cancelCreatingCollection,
+    handleCreateCollection,
+    createCollectionMutation,
   } = useAddBookmarkFlow({
     userId,
     isAuthenticated,
@@ -96,56 +102,71 @@ export function AddBookmarkDialog({
             step === 2 && mediaItems.length > 2 && "max-w-2xl",
           )}>
           <DialogHeader>
-            <DialogTitle>{step === 1 ? "Add Bookmark" : "Select Media"}</DialogTitle>
+            <DialogTitle>
+              {isCreatingCollection
+                ? "Create Collection"
+                : step === 1
+                  ? "Add Bookmark"
+                  : "Select Media"}
+            </DialogTitle>
           </DialogHeader>
 
-          <FormProvider {...form}>
-            {step === 1 ? (
-              <div key={resetKey}>
-                <AddBookmarkStep1Form
-                  collectionItems={collectionItems}
-                  tagNames={tagNames}
-                  userAiContext={userAiContext ?? null}
-                  onValidSubmit={handleSubmitForm}
-                />
-              </div>
-            ) : (
-              <div key="step2">
-                <AddBookmarkStep2MediaGrid
-                  mediaItems={mediaItems}
-                  selectedMediaUrls={selectedMediaUrls}
-                  onToggleMediaUrl={toggleMediaUrl}
-                />
-              </div>
-            )}
-
-            <DialogFooter>
-              <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+          {isCreatingCollection ? (
+            <AddBookmarkCreateCollectionStep
+              isSubmitting={createCollectionMutation.isPending}
+              onBack={cancelCreatingCollection}
+              onSubmit={handleCreateCollection}
+            />
+          ) : (
+            <FormProvider {...form}>
               {step === 1 ? (
-                <Button
-                  type="submit"
-                  form="add-item-form"
-                  data-rybbit-event=""
-                  disabled={addItemMutation.isPending || !form.formState.isValid}>
-                  {addItemMutation.isPending ? (
-                    <Spinner className="mx-auto size-4 animate-spin" />
-                  ) : null}
-                  Submit
-                </Button>
+                <div key={resetKey}>
+                  <AddBookmarkStep1Form
+                    collectionItems={collectionItems}
+                    tagNames={tagNames}
+                    userAiContext={userAiContext ?? null}
+                    onValidSubmit={handleSubmitForm}
+                    onAddNewCollection={startCreatingCollection}
+                  />
+                </div>
               ) : (
-                <Button
-                  type="button"
-                  data-rybbit-event=""
-                  disabled={selectedMediaUrls.length === 0 || addItemMutation.isPending}
-                  onClick={confirmMediaSelection}>
-                  {addItemMutation.isPending ? (
-                    <Spinner className="mx-auto size-4 animate-spin" />
-                  ) : null}
-                  Confirm
-                </Button>
+                <div key="step2">
+                  <AddBookmarkStep2MediaGrid
+                    mediaItems={mediaItems}
+                    selectedMediaUrls={selectedMediaUrls}
+                    onToggleMediaUrl={toggleMediaUrl}
+                  />
+                </div>
               )}
-            </DialogFooter>
-          </FormProvider>
+
+              <DialogFooter>
+                <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+                {step === 1 ? (
+                  <Button
+                    type="submit"
+                    form="add-item-form"
+                    data-rybbit-event=""
+                    disabled={addItemMutation.isPending || !form.formState.isValid}>
+                    {addItemMutation.isPending ? (
+                      <Spinner className="mx-auto size-4 animate-spin" />
+                    ) : null}
+                    Submit
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    data-rybbit-event=""
+                    disabled={selectedMediaUrls.length === 0 || addItemMutation.isPending}
+                    onClick={confirmMediaSelection}>
+                    {addItemMutation.isPending ? (
+                      <Spinner className="mx-auto size-4 animate-spin" />
+                    ) : null}
+                    Confirm
+                  </Button>
+                )}
+              </DialogFooter>
+            </FormProvider>
+          )}
         </DialogPopup>
       </Dialog>
     </div>

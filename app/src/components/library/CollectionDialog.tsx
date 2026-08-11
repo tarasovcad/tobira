@@ -20,24 +20,13 @@ import {toastManager} from "@/components/ui/coss/toast";
 import {Controller, useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {useRouter} from "next/navigation";
-import * as z from "zod";
 import {useCollectionDialogStore} from "@/store/use-collection-dialog-store";
 import Spinner from "@/components/ui/app/spinner";
 import {homeMetadataKeys} from "@/features/home/hooks/use-home-metadata-query";
 import type {CollectionColor} from "@/db/schema";
 import {CollectionColorPicker, getRandomCollectionColorValue} from "./CollectionColorPicker";
 import {trackClientEvent} from "@/lib/analytics/client";
-
-const collectionSchema = z.object({
-  name: z.string().min(1, "Name is required").max(50, "Name is too long"),
-  description: z.string().max(200, "Description is too long").optional(),
-  color: z.object({
-    hex: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
-    opacity: z.number().min(0).max(100),
-  }),
-});
-
-type CollectionFormValues = z.infer<typeof collectionSchema>;
+import {collectionSchema, type CollectionFormValues} from "./collection-schema";
 
 interface CollectionDialogProps {
   isAuthenticated?: boolean;
