@@ -254,9 +254,17 @@ function ComboboxValue({...props}: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />;
 }
 
-function ComboboxList({className, ...props}: ComboboxPrimitive.List.Props) {
+function ComboboxList({
+  className,
+  footer,
+  scrollAreaRef,
+  ...props
+}: ComboboxPrimitive.List.Props & {
+  footer?: React.ReactNode;
+  scrollAreaRef?: React.Ref<HTMLDivElement>;
+}) {
   return (
-    <ScrollArea scrollbarGutter scrollFade>
+    <ScrollArea ref={scrollAreaRef} scrollbarGutter scrollFade>
       <ComboboxPrimitive.List
         className={cn(
           "not-empty:scroll-py-1 not-empty:px-1 not-empty:py-1 in-data-has-overflow-y:pe-3",
@@ -265,6 +273,7 @@ function ComboboxList({className, ...props}: ComboboxPrimitive.List.Props) {
         data-slot="combobox-list"
         {...props}
       />
+      {footer}
     </ScrollArea>
   );
 }

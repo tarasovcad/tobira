@@ -2,7 +2,7 @@
 
 import {db} from "@/db";
 import {bookmarkCollections, bookmarks, collections, type CollectionColor} from "@/db/schema";
-import {and, count, desc, eq, inArray, isNull} from "drizzle-orm";
+import {and, count, desc, eq, ilike, inArray, isNull} from "drizzle-orm";
 import {NotFoundError, UnauthorizedError} from "@/lib/shared/errors";
 import {getCurrentUserId, requireAuthenticatedUserId} from "@/lib/auth/session";
 
@@ -13,6 +13,11 @@ export type Collection = {
   color: CollectionColor | null;
   is_pinned: boolean;
   created_at: string;
+};
+
+export type CollectionsPage = {
+  items: Collection[];
+  nextOffset: number | null;
 };
 
 export type CollectionsOverviewData = {
@@ -100,6 +105,53 @@ export async function getCollections(userId?: string): Promise<Collection[]> {
     .orderBy(desc(collections.isPinned), desc(collections.createdAt), desc(collections.id));
 
   return data.map(mapCollection);
+}
+
+export async function getCollectionsPage({
+  userId,
+  query = "",
+  offset = 0,
+  limit = 30,
+}: {
+  userId?: string;
+  query?: string;
+  offset?: number;
+  limit?: number;
+}): Promise<CollectionsPage> {
+  const currentUserId = await getCurrentUserId();
+
+  if (!currentUserId) {
+    return {items: [], nextOffset: null};
+  }
+
+  if (userId && userId !== currentUserId) {
+    throw new UnauthorizedError();
+  }
+
+  const safeOffset = Number.isFinite(offset) ? Math.max(0, Math.floor(offset)) : 0;
+  const safeLimit = Number.isFinite(limit) ? Math.min(50, Math.max(1, Math.floor(limit))) : 30;
+  const normalizedQuery = query.trim().slice(0, 100);
+  const escapedQuery = normalizedQuery.replace(/[\\%_]/g, "\\$&");
+  const filters = [eq(collections.userId, currentUserId)];
+
+  if (escapedQuery) {
+    filters.push(ilike(collections.name, `%${escapedQuery}%`));
+  }
+
+  const data = await db
+    .select(collectionBaseSelect)
+    .from(collections)
+    .where(and(...filters))
+    .orderBy(desc(collections.isPinned), desc(collections.createdAt), desc(collections.id))
+    .limit(safeLimit + 1)
+    .offset(safeOffset);
+
+  const hasMore = data.length > safeLimit;
+
+  return {
+    items: data.slice(0, safeLimit).map(mapCollection),
+    nextOffset: hasMore ? safeOffset + safeLimit : null,
+  };
 }
 
 export async function getCollectionsOverview(userId?: string): Promise<CollectionsOverviewData> {

@@ -52,7 +52,6 @@ export function AddBookmarkDialog({
     form,
     resetKey,
     addItemMutation,
-    collectionItems,
     tags,
     handleOpenChange,
     handleOpenDialogClick,
@@ -122,7 +121,7 @@ export function AddBookmarkDialog({
               {step === 1 ? (
                 <div key={resetKey}>
                   <AddBookmarkStep1Form
-                    collectionItems={collectionItems}
+                    userId={userId}
                     tagNames={tagNames}
                     userAiContext={userAiContext ?? null}
                     onValidSubmit={handleSubmitForm}

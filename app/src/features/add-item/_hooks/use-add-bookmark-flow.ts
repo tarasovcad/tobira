@@ -1,6 +1,6 @@
 "use client";
 
-import {useMemo, useState} from "react";
+import {useState} from "react";
 import {type QueryKey, useMutation, useQueryClient} from "@tanstack/react-query";
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
@@ -18,11 +18,7 @@ import {createCollection, type Collection} from "@/app/actions/collections";
 import {useBulkBookmarkState} from "@/store/use-bulk-bookmark-state";
 import {toastManager} from "@/components/ui/coss/toast";
 import type {BookmarkMediaItem} from "@/components/bookmark/types/metadata";
-import {
-  homeMetadataKeys,
-  useCollectionsQuery,
-  useTagsQuery,
-} from "@/features/home/hooks/use-home-metadata-query";
+import {homeMetadataKeys, useTagsQuery} from "@/features/home/hooks/use-home-metadata-query";
 import {useAddItemDialogStore} from "@/store/use-add-item-dialog";
 import {trackClientEvent} from "@/lib/analytics/client";
 import {normalizeInputUrl} from "@/lib/fetch/web/url";
@@ -42,6 +38,7 @@ import {
   type AddBookmarkMutationInput,
   type BookmarksInfiniteData,
 } from "../_utils/optimistic-bookmark-cache";
+import {collectionPickerKeys} from "@/components/library/use-collection-picker-query";
 
 function getUrlHost(url: string) {
   try {
@@ -78,10 +75,6 @@ export function useAddBookmarkFlow({
   const setBulkCreatedIds = useBulkBookmarkState((state) => state.setCreatedIds);
   const resetBulkState = useBulkBookmarkState((state) => state.reset);
 
-  const {data: collections = []} = useCollectionsQuery({
-    userId,
-    enabled: open && !!userId,
-  });
   const {data: tags = []} = useTagsQuery({
     userId,
     enabled: open && !!userId,
@@ -96,7 +89,6 @@ export function useAddBookmarkFlow({
     }),
     mode: "onChange",
   });
-
   const createCollectionMutation = useMutation({
     mutationFn: createCollection,
     onSuccess: (createdCollection, variables) => {
@@ -111,6 +103,11 @@ export function useAddBookmarkFlow({
         ],
       );
       queryClient.invalidateQueries({queryKey: homeMetadataKeys.collectionsRoot});
+      queryClient.removeQueries({queryKey: collectionPickerKeys.pagesRoot});
+      queryClient.setQueryData(
+        collectionPickerKeys.selected(userId, createdCollection.id),
+        createdCollection,
+      );
       form.setValue("collectionId", createdCollection.id, {
         shouldDirty: true,
         shouldTouch: true,
@@ -126,16 +123,6 @@ export function useAddBookmarkFlow({
       });
     },
   });
-
-  const collectionItems = useMemo(
-    () =>
-      collections.map((c) => ({
-        label: c.name,
-        value: c.id,
-        color: c.color,
-      })),
-    [collections],
-  );
 
   const addItemMutation = useMutation<
     AddWebsiteBookmarkResult | AddMediaBookmarkResult | AddPostBookmarkResult,
@@ -473,7 +460,6 @@ export function useAddBookmarkFlow({
     form,
     resetKey,
     addItemMutation,
-    collectionItems,
     tags,
     handleOpenChange,
     handleOpenDialogClick,
