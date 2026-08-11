@@ -21,15 +21,26 @@ type CollectionOption = {
   label: string;
   value: string;
   color: {hex: string; opacity: number} | null;
+  kind: "collection" | "create" | "none";
 };
 
 export type CollectionComboboxProps = {
   userId?: string;
   value?: string | null;
+  selectedCollection?: {
+    id: string;
+    name: string;
+    color: {hex: string; opacity: number} | null;
+  };
   onValueChange: (value: string | null) => void;
   onAddNewCollection?: () => void;
+  addNewCollectionLabel?: string;
+  addNewCollectionValue?: string;
+  noCollectionOption?: {label?: string; value: string};
   enabled?: boolean;
   disabled?: boolean;
+  id?: string;
+  ariaLabel?: string;
   placeholder?: string;
   searchPlaceholder?: string;
 };
@@ -37,13 +48,20 @@ export type CollectionComboboxProps = {
 export function CollectionCombobox({
   userId,
   value,
+  selectedCollection,
   onValueChange,
   onAddNewCollection,
+  addNewCollectionLabel = "Add new collection",
+  addNewCollectionValue,
+  noCollectionOption,
   enabled = true,
   disabled = false,
+  id,
+  ariaLabel = "Select a collection",
   placeholder = "Select a collection",
   searchPlaceholder = "Search collections...",
 }: CollectionComboboxProps) {
+  const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [scrollRoot, setScrollRoot] = useState<HTMLDivElement | null>(null);
   const [bottomSentinel, setBottomSentinel] = useState<HTMLDivElement | null>(null);
@@ -51,7 +69,8 @@ export function CollectionCombobox({
     userId,
     enabled: enabled && !disabled,
     search,
-    selectedCollectionId: value,
+    selectedCollectionId:
+      value === addNewCollectionValue || value === noCollectionOption?.value ? null : value,
   });
   const {fetchNextPage, hasNextPage, isFetchingNextPage} = collectionPicker;
 
@@ -73,27 +92,60 @@ export function CollectionCombobox({
     return () => observer.disconnect();
   }, [bottomSentinel, fetchNextPage, hasNextPage, isFetchingNextPage, scrollRoot]);
 
-  const items: CollectionOption[] = collectionPicker.collections.map((collection) => ({
+  const collectionItems: CollectionOption[] = collectionPicker.collections.map((collection) => ({
     label: collection.name,
     value: collection.id,
     color: collection.color,
+    kind: "collection",
   }));
-  const selectedCollection = collectionPicker.selectedCollection;
+  const fixedItems: CollectionOption[] = [
+    ...(noCollectionOption
+      ? [
+          {
+            label: noCollectionOption.label ?? "No collection",
+            value: noCollectionOption.value,
+            color: null,
+            kind: "none" as const,
+          },
+        ]
+      : []),
+    ...(addNewCollectionValue
+      ? [
+          {
+            label: addNewCollectionLabel,
+            value: addNewCollectionValue,
+            color: null,
+            kind: "create" as const,
+          },
+        ]
+      : []),
+  ];
+  const queriedSelectedCollection = collectionPicker.selectedCollection;
   const selectedItem =
-    items.find((item) => item.value === value) ??
+    fixedItems.find((item) => item.value === value) ??
+    collectionItems.find((item) => item.value === value) ??
     (selectedCollection && selectedCollection.id === value
       ? {
           label: selectedCollection.name,
           value: selectedCollection.id,
           color: selectedCollection.color,
+          kind: "collection" as const,
         }
-      : null);
+      : queriedSelectedCollection && queriedSelectedCollection.id === value
+        ? {
+            label: queriedSelectedCollection.name,
+            value: queriedSelectedCollection.id,
+            color: queriedSelectedCollection.color,
+            kind: "collection" as const,
+          }
+        : null);
 
   return (
     <Combobox
-      items={items}
+      items={collectionItems}
       filter={null}
       inputValue={search}
+      open={open}
       disabled={disabled}
       isItemEqualToValue={(item, selectedValue) => item.value === selectedValue.value}
       onInputValueChange={(inputValue, eventDetails) => {
@@ -106,6 +158,7 @@ export function CollectionCombobox({
         }
       }}
       onOpenChange={(open) => {
+        setOpen(open);
         if (!open) setSearch("");
       }}
       value={selectedItem}
@@ -114,19 +167,24 @@ export function CollectionCombobox({
         setSearch("");
       }}>
       <Select>
-        <ComboboxTrigger render={<SelectButton />}>
+        <ComboboxTrigger
+          id={id}
+          aria-label={ariaLabel}
+          render={<SelectButton className="w-full" />}>
           <ComboboxValue placeholder={placeholder}>
             {(item) =>
               item ? (
                 <span className="flex items-center gap-2 p-0.5">
-                  <span
-                    aria-hidden="true"
-                    className="ring-border/70 size-2.5 shrink-0 rounded-full ring-2"
-                    style={{
-                      backgroundColor: item.color?.hex ?? "#38bdf8",
-                      opacity: (item.color?.opacity ?? 100) / 100,
-                    }}
-                  />
+                  {item.kind === "collection" ? (
+                    <span
+                      aria-hidden="true"
+                      className="ring-border/70 size-2.5 shrink-0 rounded-full ring-2"
+                      style={{
+                        backgroundColor: item.color?.hex ?? "#38bdf8",
+                        opacity: (item.color?.opacity ?? 100) / 100,
+                      }}
+                    />
+                  ) : null}
                   <span className="min-w-0 truncate">{item.label}</span>
                 </span>
               ) : (
@@ -137,7 +195,7 @@ export function CollectionCombobox({
         </ComboboxTrigger>
       </Select>
       <ComboboxPopup
-        aria-label="Select a collection"
+        aria-label={ariaLabel}
         aria-busy={collectionPicker.isLoading || collectionPicker.isFetchingNextPage || undefined}
         className="w-(--anchor-width)">
         <div className="border-b p-1">
@@ -150,7 +208,7 @@ export function CollectionCombobox({
             />
           </div>
 
-          {onAddNewCollection ? (
+          {onAddNewCollection && !addNewCollectionValue ? (
             <Button
               type="button"
               variant="ghost"
@@ -172,9 +230,28 @@ export function CollectionCombobox({
                   strokeWidth="0.5"
                 />
               </svg>
-              Add new collection
+              {addNewCollectionLabel}
             </Button>
           ) : null}
+
+          <div className="mt-1">
+            {fixedItems.map((item) => (
+              <Button
+                key={item.value}
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="w-full justify-start px-4 font-normal"
+                aria-pressed={item.value === value}
+                onClick={() => {
+                  onValueChange(item.value);
+                  setSearch("");
+                  setOpen(false);
+                }}>
+                {item.label}
+              </Button>
+            ))}
+          </div>
         </div>
         <ComboboxEmpty className="not-empty:py-6">
           {collectionPicker.isLoading ? (

@@ -1,6 +1,7 @@
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";
 import {CenteredPageLayout} from "@/components/ui/app/page/CenteredPageLayout";
+import {getCurrentUserId} from "@/lib/auth/session";
 import {getProviderByName, getProviderImage, getProviderSlug} from "../../../_lib/sync-providers";
 import {ReviewBookmarksSection} from "./ReviewBookmarksSection";
 import {ReviewPageHeader} from "./ReviewPageHeader";
@@ -44,7 +45,7 @@ export async function generateMetadata({params}: ReviewPageProps): Promise<Metad
 }
 
 export default async function SyncReviewPage({params}: ReviewPageProps) {
-  const {provider: providerSlug} = await params;
+  const [{provider: providerSlug}, userId] = await Promise.all([params, getCurrentUserId()]);
   const provider = resolveReviewProvider(providerSlug);
 
   if (!provider) notFound();
@@ -53,7 +54,7 @@ export default async function SyncReviewPage({params}: ReviewPageProps) {
     <CenteredPageLayout viewportProps={{tabIndex: -1}} className="px-4">
       <div>
         <ReviewPageHeader provider={provider} />
-        <ReviewBookmarksSection />
+        <ReviewBookmarksSection userId={userId ?? undefined} />
       </div>
     </CenteredPageLayout>
   );

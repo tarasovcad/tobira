@@ -7,6 +7,7 @@ import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/coss
 import {ReviewStats} from "./ReviewStats";
 import {ReviewBookmarkTree} from "./ReviewBookmarkTree";
 import {ReviewImportActionBar} from "./ReviewImportActionBar";
+import {ReviewImportDialog} from "./ReviewImportDialog";
 import {
   buildReviewFolderTree,
   readyBookmarkIds,
@@ -17,10 +18,11 @@ import {
   unavailableBookmarkCount,
 } from "./review-data";
 
-export function ReviewBookmarksSection() {
+export function ReviewBookmarksSection({userId}: {userId?: string}) {
   const [query, setQuery] = useState("");
   const [selectionMode, setSelectionMode] = useState(true);
   const [selectedIds, setSelectedIds] = useState(() => new Set(readyBookmarkIds));
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [expandedRootFolderIds, setExpandedRootFolderIds] = useState<string[]>(() =>
     reviewFolderTree.map((folder) => folder.id),
   );
@@ -72,6 +74,10 @@ export function ReviewBookmarksSection() {
     setBookmarksSelected(selectableBookmarkIdsByFolderId.get(folderId) ?? [], checked);
   }
 
+  function openImportDialog() {
+    setImportDialogOpen(true);
+  }
+
   return (
     <>
       <ReviewStats
@@ -113,6 +119,14 @@ export function ReviewBookmarksSection() {
         allSelected={selectedCount === selectablePreviewBookmarkIds.length}
         onSelectAll={() => setSelectedIds(new Set(selectablePreviewBookmarkIds))}
         onClear={() => setSelectedIds(new Set())}
+        onImport={openImportDialog}
+      />
+
+      <ReviewImportDialog
+        open={importDialogOpen}
+        selectedIds={selectedIds}
+        userId={userId}
+        onOpenChange={setImportDialogOpen}
       />
     </>
   );

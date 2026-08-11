@@ -11,12 +11,14 @@ export function ReviewImportActionBar({
   allSelected,
   onSelectAll,
   onClear,
+  onImport,
 }: {
   visible: boolean;
   selectedCount: number;
   allSelected: boolean;
   onSelectAll: () => void;
   onClear: () => void;
+  onImport: () => void;
 }) {
   const hasMounted = useHasMounted();
 
@@ -51,7 +53,11 @@ export function ReviewImportActionBar({
           <SelectAllIcon />
           Select all
         </Button>
-        <Button size="sm" disabled={selectedCount === 0} className="tabular-nums">
+        <Button
+          size="sm"
+          disabled={selectedCount === 0}
+          className="tabular-nums"
+          onClick={onImport}>
           <ImportIcon />
           Import <NumberFlow value={selectedCount} />
         </Button>

@@ -223,6 +223,7 @@ function ReviewBookmarkRow({
         className={cn(
           "group relative flex w-full items-center gap-3 py-2.5 pr-4 text-left transition-none!",
           isSelectable && "hover:bg-muted/80",
+          selectionMode && isSelected && "bg-muted",
           "focus-within:bg-muted",
           selectionMode && isSelectable && "cursor-pointer",
           canOpenWebsite && "cursor-pointer",
