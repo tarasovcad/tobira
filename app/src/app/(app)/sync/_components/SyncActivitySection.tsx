@@ -3,15 +3,8 @@
 import {useMemo, useState} from "react";
 import {cn} from "@/lib/utils";
 import Image from "next/image";
-import {formatTimeRelativeUtc} from "@/lib/utils/dates";
+import Link from "next/link";
 import {motion} from "motion/react";
-import {Alert, AlertTitle} from "@/components/ui/coss/alert";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/coss/accordion";
 import {Button} from "@/components/ui/coss/button";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/coss/input-group";
 import {Tabs, TabsList, TabsTab} from "@/components/ui/coss/tabs";
@@ -19,9 +12,11 @@ import {getProviderByName, getProviderImage} from "../_lib/sync-providers";
 
 export type SyncActivityStatus = "success" | "running" | "warning" | "error";
 type SyncActivityTag = "all" | "success" | "error" | "warning" | "info";
+const OVERVIEW_ROW_LIMIT = 10;
 
 export type SyncActivityItem = {
   id: string;
+  accountId: string;
   provider: string;
   account: string;
   summary: string;
@@ -52,22 +47,26 @@ function SuccessCheckIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-function RotatingIcon(props: React.SVGProps<SVGSVGElement>) {
+function CircularSpinnerIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
       width="20"
       height="20"
-      viewBox="0 0 20 20"
+      viewBox="0 0 16 16"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       {...props}>
       <path
-        d="M5.86881 14.1667C6.93642 15.1966 8.40769 15.8333 9.99977 15.8333C13.2214 15.8333 15.8331 13.2217 15.8331 9.99999C15.8331 9.53974 16.2062 9.16666 16.6664 9.16666C17.1267 9.16666 17.4998 9.53974 17.4998 9.99999C17.4998 14.1422 14.1419 17.5 9.99977 17.5C8.1027 17.5 6.33962 16.7947 4.99967 15.6298V16.6667C4.99967 17.1269 4.62657 17.5 4.16634 17.5C3.7061 17.5 3.33301 17.1269 3.33301 16.6667V14.1667C3.33301 13.2462 4.0792 12.5 4.99967 12.5H7.29134C7.75157 12.5 8.12467 12.8731 8.12467 13.3333C8.12467 13.7936 7.75157 14.1667 7.29134 14.1667H5.86881Z"
-        fill="currentColor"
+        d="M13.6668 8C13.6668 11.1296 11.1298 13.6667 8.00016 13.6667C4.87055 13.6667 2.3335 11.1296 2.3335 8C2.3335 4.87039 4.87055 2.33334 8.00016 2.33334C11.1298 2.33334 13.6668 4.87039 13.6668 8Z"
+        stroke="currentColor"
+        strokeOpacity="0.3"
+        strokeWidth="3"
       />
       <path
-        d="M4.16667 10C4.16667 10.4602 3.79357 10.8333 3.33333 10.8333C2.8731 10.8333 2.5 10.4602 2.5 10C2.5 5.85787 5.85787 2.5 10 2.5C11.9017 2.5 13.6687 3.20863 15.0097 4.37858V3.33333C15.0097 2.8731 15.3828 2.5 15.8431 2.5C16.3033 2.5 16.6764 2.8731 16.6764 3.33333V5.83333C16.6764 6.75381 15.9302 7.5 15.0097 7.5H12.5097C12.0495 7.5 11.6764 7.12691 11.6764 6.66667C11.6764 6.20642 12.0495 5.83333 12.5097 5.83333H14.131C13.0633 4.80345 11.5921 4.16667 10 4.16667C6.77834 4.16667 4.16667 6.77834 4.16667 10Z"
-        fill="currentColor"
+        d="M13.5787 9C13.1642 11.3281 11.3281 13.1642 9 13.5787"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
       />
     </svg>
   );
@@ -118,28 +117,6 @@ function getSyncActivityTimestamp(time: string) {
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
-function getSyncActivityDayLabel(time: string) {
-  const timestamp = getSyncActivityTimestamp(time);
-  if (!timestamp) return "Unknown date";
-
-  const now = new Date();
-  const activityDate = new Date(timestamp);
-  const msPerDay = 1000 * 60 * 60 * 24;
-
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const startOfActivityDay = new Date(
-    activityDate.getFullYear(),
-    activityDate.getMonth(),
-    activityDate.getDate(),
-  );
-
-  const diffInDays = Math.floor((startOfToday.getTime() - startOfActivityDay.getTime()) / msPerDay);
-
-  if (diffInDays <= 0) return "Today";
-  if (diffInDays === 1) return "Yesterday";
-  return "Earlier";
-}
-
 function getProviderIcon(provider: string): {src: string; invertOnDark?: boolean} | null {
   const p = provider.trim().toLowerCase();
 
@@ -167,26 +144,30 @@ function matchesSyncQuery(item: SyncActivityItem, rawQuery: string) {
     item.details,
     item.items,
     item.duration,
-    formatTimeRelativeUtc(item.time),
+    formatCompactTimeRelative(item.time),
   ].some((value) => value.toLowerCase().includes(query));
 }
 
-function getSyncedItemCount(itemsLabel: string) {
-  const match = itemsLabel.match(/[\d,]+/);
-  if (!match) return null;
+function formatCompactTimeRelative(time: string) {
+  const timestamp = getSyncActivityTimestamp(time);
+  if (!timestamp) return "Unknown";
 
-  const parsed = Number.parseInt(match[0].replaceAll(",", ""), 10);
-  return Number.isNaN(parsed) ? null : parsed;
+  const diffSeconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+  if (diffSeconds < 60) return "Just now";
+
+  const diffMinutes = Math.floor(diffSeconds / 60);
+  if (diffMinutes < 60) return `${diffMinutes}m ago`;
+
+  const diffHours = Math.floor(diffMinutes / 60);
+  if (diffHours < 24) return `${diffHours}h ago`;
+
+  return `${Math.floor(diffHours / 24)}d ago`;
 }
 
 export function SyncActivitySection({initialActivity}: {initialActivity: SyncActivityItem[]}) {
-  const initialCount = 5;
-  const step = 10;
-
   const [activityCollapsed, setActivityCollapsed] = useState(false);
   const [selectedTag, setSelectedTag] = useState<SyncActivityTag>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [visibleCount, setVisibleCount] = useState(initialCount);
   const filteredActivity = useMemo(
     () =>
       initialActivity.filter(
@@ -195,10 +176,8 @@ export function SyncActivitySection({initialActivity}: {initialActivity: SyncAct
     [initialActivity, searchQuery, selectedTag],
   );
   const totalCount = filteredActivity.length;
-  const clampedVisibleCount = Math.min(visibleCount, totalCount);
-  const visibleActivity = filteredActivity.slice(0, clampedVisibleCount);
-  const canShowMore = clampedVisibleCount < totalCount;
-  const showToggle = totalCount > initialCount;
+  const visibleActivity = filteredActivity.slice(0, OVERVIEW_ROW_LIMIT);
+  const hasMoreActivity = totalCount > OVERVIEW_ROW_LIMIT;
 
   return (
     <div className="space-y-4">
@@ -229,6 +208,9 @@ export function SyncActivitySection({initialActivity}: {initialActivity: SyncAct
             />
           </motion.svg>
           Sync activity
+          <span className="text-muted-foreground/90 ml-1 font-medium tracking-wide">
+            ({initialActivity.length})
+          </span>
         </button>
       </h4>
 
@@ -251,10 +233,7 @@ export function SyncActivitySection({initialActivity}: {initialActivity: SyncAct
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <Tabs
                 value={selectedTag}
-                onValueChange={(value) => {
-                  setSelectedTag(value as SyncActivityTag);
-                  setVisibleCount(initialCount);
-                }}>
+                onValueChange={(value) => setSelectedTag(value as SyncActivityTag)}>
                 <TabsList variant="underline" className="flex-wrap">
                   <TabsTab value="all" className="hit-area-2">
                     All
@@ -277,10 +256,7 @@ export function SyncActivitySection({initialActivity}: {initialActivity: SyncAct
               <InputGroup className="w-full max-w-[320px]">
                 <InputGroupInput
                   value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    setVisibleCount(initialCount);
-                  }}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                   aria-label="Search sync activity"
                   placeholder="Search sync activity"
                   type="search"
@@ -313,37 +289,16 @@ export function SyncActivitySection({initialActivity}: {initialActivity: SyncAct
               </p>
             ) : null}
 
-            <Accordion>
-              {visibleActivity.map((item, index) => {
-                const currentDayLabel = getSyncActivityDayLabel(item.time);
-                const previousDayLabel =
-                  index > 0
-                    ? getSyncActivityDayLabel(visibleActivity[index - 1]?.time ?? "")
-                    : null;
-                const showDayLabel = index === 0 || currentDayLabel !== previousDayLabel;
+            <div>
+              {visibleActivity.map((item) => (
+                <SyncActivityRow key={item.id} item={item} />
+              ))}
+            </div>
 
-                return (
-                  <SyncActivityRow
-                    key={item.id}
-                    item={item}
-                    dayLabel={showDayLabel ? currentDayLabel : null}
-                  />
-                );
-              })}
-            </Accordion>
-
-            {showToggle ? (
-              <div className="mx-auto flex w-full justify-center pt-3">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setVisibleCount((v) => {
-                      if (v < totalCount) return Math.min(v + step, totalCount);
-                      return initialCount;
-                    });
-                  }}>
-                  {canShowMore ? "Show 10 more" : "Show less"}
+            {hasMoreActivity ? (
+              <div className="flex justify-center pt-3">
+                <Button type="button" variant="ghost" size="sm">
+                  Show more
                 </Button>
               </div>
             ) : null}
@@ -354,69 +309,47 @@ export function SyncActivitySection({initialActivity}: {initialActivity: SyncAct
   );
 }
 
-function SyncActivityRow({item, dayLabel}: {item: SyncActivityItem; dayLabel: string | null}) {
+function SyncActivityRow({item}: {item: SyncActivityItem}) {
   const providerIcon = getProviderIcon(item.provider);
-  const syncedCount = item.status === "success" ? getSyncedItemCount(item.items) : null;
+  const itemLabelMatch = item.items.match(/^([\d,]+)\s+(.+)$/);
+  const itemCount = itemLabelMatch?.[1] ?? "";
+  const itemLabel = itemLabelMatch?.[2] ?? item.items;
 
   return (
-    <AccordionItem value={item.id} className="border-border/80 -mx-4">
-      <div className="hover:bg-muted/80 relative px-4 transition-none!">
-        <div className="absolute top-0 bottom-0 left-0 w-px" />
-        {dayLabel ? <div className="text-muted-foreground pt-3 text-sm">{dayLabel}</div> : null}
+    <Link
+      href={`/sync/activity/${item.id}`}
+      aria-label={`${item.provider} ${item.account}: ${item.summary}. ${item.items}. ${formatCompactTimeRelative(item.time)}`}
+      className="border-border/80 hover:bg-muted/80 focus-visible:ring-ring -mx-4 grid min-h-10 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b px-4 py-2.5 transition-none! outline-none last:border-b-0 focus-visible:ring-2 focus-visible:ring-inset sm:grid-cols-[minmax(0,1fr)_8rem_5rem]">
+      <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-3">
+        {providerIcon ? (
+          <Image
+            src={providerIcon.src}
+            alt=""
+            width={20}
+            height={20}
+            className={cn("shrink-0", providerIcon.invertOnDark && "dark:invert")}
+          />
+        ) : (
+          <div className="size-5 shrink-0" aria-hidden />
+        )}
 
-        <AccordionTrigger className="py-4 outline-none hover:no-underline focus-visible:ring-0 focus-visible:outline-none">
-          <div className="flex w-full items-start gap-3 md:items-center">
-            {providerIcon ? (
-              <Image
-                src={providerIcon.src}
-                alt={item.provider}
-                width={20}
-                height={20}
-                className={cn(providerIcon.invertOnDark && "dark:invert")}
-              />
-            ) : (
-              <div className="size-5 shrink-0" aria-hidden />
-            )}
+        <ActivityStatusIcon status={item.status} />
 
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <ActivityStatusIcon status={item.status} />
-                <p className="text-foreground text-sm font-medium">{item.provider}</p>
-                <span className="text-muted-foreground text-sm font-medium">-</span>
-                <p className="text-muted-foreground text-sm font-medium">{item.summary}</p>
-                {syncedCount !== null ? (
-                  <span className="text-foreground rounded-sm border px-1 text-xs">
-                    +{syncedCount.toLocaleString()}
-                  </span>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2 self-center md:gap-3">
-              <span className="text-muted-foreground text-[13px]">
-                {formatTimeRelativeUtc(item.time)}
-              </span>
-            </div>
-          </div>
-        </AccordionTrigger>
-
-        <AccordionContent className="pb-3">
-          <Alert
-            variant={
-              item.status === "success"
-                ? "success"
-                : item.status === "running"
-                  ? "info"
-                  : item.status === "error"
-                    ? "error"
-                    : "warning"
-            }
-            className="rounded-lg py-1.5">
-            <AlertTitle className="text-foreground/85">{item.details}</AlertTitle>
-          </Alert>
-        </AccordionContent>
+        <div className="flex min-w-0 items-center gap-1.5 text-sm">
+          <span className="text-foreground truncate font-medium">{item.provider}</span>
+          <span className="text-muted-foreground truncate">{item.account}</span>
+        </div>
       </div>
-    </AccordionItem>
+
+      <span className="text-muted-foreground col-start-1 row-start-2 ml-14 grid w-32 grid-cols-[4rem_minmax(0,1fr)] gap-x-1 text-sm sm:col-start-2 sm:row-start-1 sm:ml-0 sm:w-full">
+        <span className="text-right tabular-nums">{itemCount}</span>
+        <span className="truncate">{itemLabel}</span>
+      </span>
+
+      <span className="text-muted-foreground col-start-2 row-start-1 shrink-0 text-right text-sm tabular-nums sm:col-start-3">
+        {formatCompactTimeRelative(item.time)}
+      </span>
+    </Link>
   );
 }
 
@@ -426,7 +359,12 @@ function ActivityStatusIcon({status}: {status: SyncActivityStatus}) {
   }
 
   if (status === "running") {
-    return <RotatingIcon className="text-info size-5 shrink-0 animate-spin" />;
+    return (
+      <CircularSpinnerIcon
+        className="text-info size-5 shrink-0 motion-safe:animate-spin"
+        aria-hidden
+      />
+    );
   }
 
   if (status === "warning") {

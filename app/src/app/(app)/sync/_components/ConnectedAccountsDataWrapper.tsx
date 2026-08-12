@@ -1,12 +1,4 @@
-import {db} from "@/db";
-import {syncConnections, syncItems} from "@/db/schema";
-import {and, asc, count, eq, ne} from "drizzle-orm";
-import {getProviderByName} from "../_lib/sync-providers";
-import {
-  ConnectedAccountsSection,
-  type ConnectedAccount,
-  type ConnectionMode,
-} from "./ConnectedAccountsSection";
+import {ConnectedAccountsSection, type ConnectedAccount} from "./ConnectedAccountsSection";
 
 export const ConnectedAccountsSkeleton = () => {
   return (
@@ -56,8 +48,8 @@ export const FAKE_CONNECTED_ACCOUNTS: ConnectedAccount[] = [
   },
   {
     id: "acc_4",
-    provider: "Browser",
-    account: "Work Profile",
+    provider: "Chrome",
+    account: "Bookmarks",
     mode: "automatic",
     lastSync: "1h ago",
     itemsImported: 3412,
@@ -65,7 +57,7 @@ export const FAKE_CONNECTED_ACCOUNTS: ConnectedAccount[] = [
   {
     id: "acc_5",
     provider: "Arc",
-    account: "Personal Space",
+    account: "Current open tabs",
     mode: "once",
     lastSync: "4h ago",
     itemsImported: 890,
@@ -89,7 +81,7 @@ export const FAKE_CONNECTED_ACCOUNTS: ConnectedAccount[] = [
   {
     id: "acc_8",
     provider: "Firefox",
-    account: "firefox-main-sync",
+    account: "Bookmarks",
     mode: "automatic",
     lastSync: "Yesterday",
     itemsImported: 1540,
@@ -97,7 +89,7 @@ export const FAKE_CONNECTED_ACCOUNTS: ConnectedAccount[] = [
   {
     id: "acc_9",
     provider: "Dia",
-    account: "Research Flow",
+    account: "Tab groups",
     mode: "once",
     lastSync: "2d ago",
     itemsImported: 145,
@@ -105,77 +97,15 @@ export const FAKE_CONNECTED_ACCOUNTS: ConnectedAccount[] = [
   {
     id: "acc_10",
     provider: "Safari",
-    account: "MacBook Air Safari",
+    account: "Reading List",
     mode: "automatic",
     lastSync: "6d ago",
     itemsImported: 620,
   },
 ];
 
-export const ConnectedAccountsDataWrapper = async ({userId}: {userId: string}) => {
-  const rows = await db
-    .select({
-      id: syncConnections.id,
-      provider: syncConnections.provider,
-      externalUsername: syncConnections.externalUsername,
-      externalDisplayName: syncConnections.externalDisplayName,
-      label: syncConnections.label,
-      syncMode: syncConnections.syncMode,
-      status: syncConnections.status,
-      lastSyncedAt: syncConnections.lastSyncedAt,
-      itemCount: count(syncItems.id),
-    })
-    .from(syncConnections)
-    .leftJoin(
-      syncItems,
-      and(eq(syncItems.connectionId, syncConnections.id), eq(syncItems.status, "active")),
-    )
-    .where(and(eq(syncConnections.userId, userId), ne(syncConnections.status, "disconnected")))
-    .groupBy(syncConnections.id)
-    .orderBy(asc(syncConnections.createdAt));
+export const ConnectedAccountsDataWrapper = ({userId}: {userId: string}) => {
+  void userId;
 
-  const dbAccounts: ConnectedAccount[] = rows.map((row) => {
-    const meta = getProviderMeta(row.provider);
-    return {
-      id: row.id,
-      provider: meta.name,
-      account: row.externalUsername ?? row.externalDisplayName ?? row.label,
-      mode: mapConnectionMode(row.syncMode),
-      lastSync: row.lastSyncedAt ? formatRelativeTime(row.lastSyncedAt) : "Never",
-      itemsImported: row.itemCount,
-    };
-  });
-
-  const displayAccounts =
-    dbAccounts.length > 0
-      ? [
-          ...dbAccounts,
-          ...FAKE_CONNECTED_ACCOUNTS.filter((f) => !dbAccounts.some((a) => a.id === f.id)),
-        ]
-      : FAKE_CONNECTED_ACCOUNTS;
-
-  return <ConnectedAccountsSection initialAccounts={displayAccounts} />;
+  return <ConnectedAccountsSection initialAccounts={FAKE_CONNECTED_ACCOUNTS} />;
 };
-
-function getProviderMeta(provider: string): {name: string} {
-  const match = getProviderByName(provider);
-  const isAlias = match?.aliases?.some((alias) => alias.toLowerCase() === provider.toLowerCase());
-  return {name: isAlias ? provider : (match?.name ?? provider)};
-}
-
-function mapConnectionMode(mode: string): ConnectionMode {
-  return mode === "once" ? "once" : "automatic";
-}
-
-function formatRelativeTime(timestamp: string): string {
-  const diffMs = Date.now() - new Date(timestamp).getTime();
-  const diffSecs = Math.floor(diffMs / 1000);
-  if (diffSecs < 60) return "Just now";
-  const diffMins = Math.floor(diffSecs / 60);
-  if (diffMins < 60) return `${diffMins}m ago`;
-  const diffHours = Math.floor(diffMins / 60);
-  if (diffHours < 24) return `${diffHours}h ago`;
-  const diffDays = Math.floor(diffHours / 24);
-  if (diffDays === 1) return "Yesterday";
-  return `${diffDays}d ago`;
-}

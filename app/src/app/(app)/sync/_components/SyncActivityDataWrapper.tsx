@@ -1,12 +1,4 @@
-import {db} from "@/db";
-import {syncConnections, syncRuns} from "@/db/schema";
-import {desc, eq} from "drizzle-orm";
-import {getProviderByName} from "../_lib/sync-providers";
-import {
-  SyncActivitySection,
-  type SyncActivityItem,
-  type SyncActivityStatus,
-} from "./SyncActivitySection";
+import {SyncActivitySection, type SyncActivityItem} from "./SyncActivitySection";
 
 export const SyncActivitySkeleton = () => {
   return (
@@ -25,140 +17,172 @@ export const SyncActivitySkeleton = () => {
   );
 };
 
-export const SyncActivityDataWrapper = async ({userId}: {userId: string}) => {
-  const runs = await db
-    .select({
-      id: syncRuns.id,
-      status: syncRuns.status,
-      startedAt: syncRuns.startedAt,
-      finishedAt: syncRuns.finishedAt,
-      createdAt: syncRuns.createdAt,
-      itemsDiscovered: syncRuns.itemsDiscovered,
-      itemsCreated: syncRuns.itemsCreated,
-      itemsSkipped: syncRuns.itemsSkipped,
-      duplicatesSkipped: syncRuns.duplicatesSkipped,
-      itemsFailed: syncRuns.itemsFailed,
-      errorMessage: syncRuns.errorMessage,
-      provider: syncConnections.provider,
-      externalUsername: syncConnections.externalUsername,
-      externalDisplayName: syncConnections.externalDisplayName,
-      label: syncConnections.label,
-    })
-    .from(syncRuns)
-    .innerJoin(syncConnections, eq(syncRuns.connectionId, syncConnections.id))
-    .where(eq(syncRuns.userId, userId))
-    .orderBy(desc(syncRuns.startedAt))
-    .limit(50);
+export const SyncActivityDataWrapper = ({userId}: {userId: string}) => {
+  void userId;
 
-  const activity: SyncActivityItem[] = runs.map((run) => {
-    const meta = getProviderMeta(run.provider);
-    return {
-      id: run.id,
-      provider: meta.name,
-      account: run.externalUsername ?? run.externalDisplayName ?? run.label,
-      status: mapRunStatus(run.status),
-      time: run.startedAt ?? run.createdAt,
-      duration: formatDuration(run.startedAt, run.finishedAt, run.status),
-      items: formatItems(run),
-      summary: formatSummary(run.status),
-      details: formatDetails(run),
-      color: meta.color,
-    };
-  });
-
-  return <SyncActivitySection initialActivity={activity} />;
+  return <SyncActivitySection initialActivity={getFakeSyncActivity()} />;
 };
 
-function getProviderMeta(provider: string): {name: string; color: string} {
-  const match = getProviderByName(provider);
-  const isAlias = match?.aliases?.some((alias) => alias.toLowerCase() === provider.toLowerCase());
-  return {
-    name: isAlias ? provider : (match?.name ?? provider),
-    color: match?.color ?? "#888888",
-  };
-}
+function getFakeSyncActivity(): SyncActivityItem[] {
+  const now = Date.now();
+  const minutesAgo = (minutes: number) => new Date(now - minutes * 60_000).toISOString();
 
-function mapRunStatus(status: string): SyncActivityStatus {
-  if (status === "running" || status === "queued") return "running";
-  if (status === "success") return "success";
-  if (status === "partial_success") return "warning";
-  return "error";
-}
-
-function formatDuration(
-  startedAt: string | null,
-  finishedAt: string | null,
-  status: string,
-): string {
-  if (status === "running" || status === "queued" || !finishedAt) return "Live";
-  if (!startedAt) return "—";
-  const secs = Math.floor((new Date(finishedAt).getTime() - new Date(startedAt).getTime()) / 1000);
-  if (secs < 60) return `${secs}s`;
-  const mins = Math.floor(secs / 60);
-  const rem = secs % 60;
-  return rem > 0 ? `${mins}m ${String(rem).padStart(2, "0")}s` : `${mins}m`;
-}
-
-function formatItems(run: {
-  status: string;
-  itemsDiscovered: number;
-  itemsCreated: number;
-  itemsSkipped: number;
-  itemsFailed: number;
-  duplicatesSkipped: number;
-}): string {
-  if (run.status === "running" || run.status === "queued") {
-    return run.itemsDiscovered > 0
-      ? `${run.itemsDiscovered.toLocaleString()} checked`
-      : "Starting…";
-  }
-  if (run.itemsCreated > 0) return `${run.itemsCreated.toLocaleString()} imported`;
-  if (run.itemsFailed > 0) return `${run.itemsFailed} failed`;
-  if (run.itemsSkipped > 0) return `${run.itemsSkipped} skipped`;
-  return "0 imported";
-}
-
-function formatSummary(status: string): string {
-  switch (status) {
-    case "queued":
-      return "Sync queued";
-    case "running":
-      return "Sync in progress";
-    case "success":
-      return "Import completed";
-    case "partial_success":
-      return "Partial import";
-    case "failed":
-      return "Sync failed";
-    case "cancelled":
-      return "Sync cancelled";
-    default:
-      return "Unknown";
-  }
-}
-
-function formatDetails(run: {
-  status: string;
-  itemsCreated: number;
-  itemsSkipped: number;
-  itemsFailed: number;
-  duplicatesSkipped: number;
-  errorMessage: string | null;
-}): string {
-  if (run.status === "running" || run.status === "queued") {
-    return "Scanning and importing items. New items will appear as the run continues.";
-  }
-  if (run.status === "failed") {
-    return run.errorMessage ?? "An error occurred during the sync. Please try reconnecting.";
-  }
-  if (run.status === "cancelled") {
-    return "The sync run was cancelled before it completed.";
-  }
-
-  const parts: string[] = [];
-  if (run.itemsCreated > 0) parts.push(`${run.itemsCreated.toLocaleString()} items imported`);
-  if (run.duplicatesSkipped > 0) parts.push(`${run.duplicatesSkipped} duplicates skipped`);
-  if (run.itemsSkipped > 0) parts.push(`${run.itemsSkipped} skipped`);
-  if (run.itemsFailed > 0) parts.push(`${run.itemsFailed} failed`);
-  return parts.length > 0 ? `${parts.join(", ")}.` : "No new items found.";
+  return [
+    {
+      id: "fake_sync_1",
+      accountId: "acc_2",
+      provider: "YouTube",
+      account: "Tech & Manga Library",
+      status: "running",
+      time: minutesAgo(2),
+      duration: "Live",
+      items: "486 checked",
+      summary: "Sync in progress",
+      details: "Scanning and importing items. New items will appear as the run continues.",
+      color: "#FF0000",
+    },
+    {
+      id: "fake_sync_2",
+      accountId: "acc_1",
+      provider: "X",
+      account: "@alex_design",
+      status: "success",
+      time: minutesAgo(12),
+      duration: "1m 24s",
+      items: "128 imported",
+      summary: "Import completed",
+      details: "128 items imported, 14 duplicates skipped.",
+      color: "#000000",
+    },
+    {
+      id: "fake_sync_3",
+      accountId: "acc_3",
+      provider: "Reddit",
+      account: "u/curious_reader",
+      status: "warning",
+      time: minutesAgo(47),
+      duration: "42s",
+      items: "31 imported",
+      summary: "Partial import",
+      details: "31 items imported, 3 skipped, 2 failed.",
+      color: "#FF4500",
+    },
+    {
+      id: "fake_sync_4",
+      accountId: "acc_4",
+      provider: "Chrome",
+      account: "Bookmarks",
+      status: "success",
+      time: minutesAgo(95),
+      duration: "18s",
+      items: "64 imported",
+      summary: "Import completed",
+      details: "64 items imported, 7 duplicates skipped.",
+      color: "#4285F4",
+    },
+    {
+      id: "fake_sync_5",
+      accountId: "acc_7",
+      provider: "Pinterest",
+      account: "@ui_design_inspiration",
+      status: "error",
+      time: minutesAgo(180),
+      duration: "9s",
+      items: "12 failed",
+      summary: "Sync failed",
+      details: "The connection expired. Reconnect Pinterest and try the sync again.",
+      color: "#E60023",
+    },
+    {
+      id: "fake_sync_6",
+      accountId: "acc_6",
+      provider: "Dribbble",
+      account: "sarah_illustrations",
+      status: "success",
+      time: minutesAgo(310),
+      duration: "36s",
+      items: "86 imported",
+      summary: "Import completed",
+      details: "86 items imported, 11 duplicates skipped.",
+      color: "#EA4C89",
+    },
+    {
+      id: "fake_sync_7",
+      accountId: "acc_5",
+      provider: "Arc",
+      account: "Current open tabs",
+      status: "success",
+      time: minutesAgo(1_500),
+      duration: "54s",
+      items: "214 imported",
+      summary: "Import completed",
+      details: "214 items imported, 28 duplicates skipped.",
+      color: "#4285F4",
+    },
+    {
+      id: "fake_sync_8",
+      accountId: "acc_2",
+      provider: "YouTube",
+      account: "Tech & Manga Library",
+      status: "error",
+      time: minutesAgo(1_640),
+      duration: "4s",
+      items: "0 imported",
+      summary: "Sync cancelled",
+      details: "The sync run was cancelled before it completed.",
+      color: "#FF0000",
+    },
+    {
+      id: "fake_sync_9",
+      accountId: "acc_8",
+      provider: "Firefox",
+      account: "Bookmarks",
+      status: "success",
+      time: minutesAgo(3_100),
+      duration: "1m 08s",
+      items: "342 imported",
+      summary: "Import completed",
+      details: "342 items imported, 39 duplicates skipped.",
+      color: "#4285F4",
+    },
+    {
+      id: "fake_sync_10",
+      accountId: "acc_1",
+      provider: "X",
+      account: "@alex_design",
+      status: "warning",
+      time: minutesAgo(4_700),
+      duration: "1m 12s",
+      items: "97 imported",
+      summary: "Partial import",
+      details: "97 items imported, 8 skipped, 1 failed.",
+      color: "#000000",
+    },
+    {
+      id: "fake_sync_11",
+      accountId: "acc_10",
+      provider: "Safari",
+      account: "Reading List",
+      status: "success",
+      time: minutesAgo(6_200),
+      duration: "27s",
+      items: "53 imported",
+      summary: "Import completed",
+      details: "53 items imported, 6 duplicates skipped.",
+      color: "#4285F4",
+    },
+    {
+      id: "fake_sync_12",
+      accountId: "acc_3",
+      provider: "Reddit",
+      account: "u/curious_reader",
+      status: "error",
+      time: minutesAgo(8_800),
+      duration: "15s",
+      items: "6 failed",
+      summary: "Sync failed",
+      details: "Reddit temporarily rejected the request. Try again in a few minutes.",
+      color: "#FF4500",
+    },
+  ];
 }

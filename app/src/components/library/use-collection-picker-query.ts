@@ -4,8 +4,9 @@ import {useEffect, useState} from "react";
 import {useInfiniteQuery, useQuery} from "@tanstack/react-query";
 import {getCollectionById, getCollectionsPage} from "@/app/actions/collections";
 
-const COLLECTION_PICKER_PAGE_SIZE = 5;
+const COLLECTION_PICKER_PAGE_SIZE = 30;
 const COLLECTION_SEARCH_DEBOUNCE_MS = 250;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export const collectionPickerKeys = {
   pagesRoot: ["collection-picker", "pages"] as const,
@@ -59,10 +60,11 @@ export function useCollectionPickerQuery({
     ? (collectionsQuery.data?.pages.flatMap((page) => page.items) ?? [])
     : [];
   const loadedSelectedCollection = collections.find(({id}) => id === selectedCollectionId);
+  const hasSelectedCollectionId = UUID_PATTERN.test(selectedCollectionId ?? "");
 
   const selectedCollectionQuery = useQuery({
     queryKey: collectionPickerKeys.selected(userId, selectedCollectionId),
-    enabled: canFetch && !!selectedCollectionId && loadedSelectedCollection === undefined,
+    enabled: canFetch && hasSelectedCollectionId && loadedSelectedCollection === undefined,
     queryFn: () => {
       if (!selectedCollectionId) return null;
       return getCollectionById(selectedCollectionId, userId);

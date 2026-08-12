@@ -78,6 +78,13 @@
       "when": 1785801098505,
       "tag": "0017_extension_connections_model",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1786570471378,
+      "tag": "0018_keen_naoko",
+      "breakpoints": true
     }
   ]
 }

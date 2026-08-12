@@ -6,6 +6,8 @@ import {and, count, desc, eq, ilike, inArray, isNull} from "drizzle-orm";
 import {NotFoundError, UnauthorizedError} from "@/lib/shared/errors";
 import {getCurrentUserId, requireAuthenticatedUserId} from "@/lib/auth/session";
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 export type Collection = {
   id: string;
   name: string;
@@ -217,7 +219,7 @@ export async function getCollectionById(
 ): Promise<Collection | null> {
   const currentUserId = await getCurrentUserId();
 
-  if (!collectionId || !currentUserId) {
+  if (!UUID_PATTERN.test(collectionId) || !currentUserId) {
     return null;
   }
 
