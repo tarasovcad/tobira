@@ -9,6 +9,7 @@ import {Button} from "@/components/ui/coss/button";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/coss/input-group";
 import {Tabs, TabsList, TabsTab} from "@/components/ui/coss/tabs";
 import {getProviderByName, getProviderImage} from "../_lib/sync-providers";
+import {CircularSpinnerIcon} from "./SyncActivityIcons";
 
 export type SyncActivityStatus = "success" | "running" | "warning" | "error";
 type SyncActivityTag = "all" | "success" | "error" | "warning" | "info";
@@ -42,31 +43,6 @@ function SuccessCheckIcon(props: React.SVGProps<SVGSVGElement>) {
         clipRule="evenodd"
         d="M10.0003 1.66666C14.6027 1.66666 18.3337 5.39761 18.3337 9.99999C18.3337 14.6023 14.6027 18.3333 10.0003 18.3333C5.39795 18.3333 1.66699 14.6023 1.66699 9.99999C1.66699 5.39761 5.39795 1.66666 10.0003 1.66666ZM12.9658 6.80907C12.5841 6.55216 12.0665 6.65295 11.8094 7.0345L8.72758 11.6113L7.25618 10.14C6.93075 9.81449 6.40323 9.81449 6.0778 10.14C5.75236 10.4654 5.75236 10.9929 6.0778 11.3183L8.2653 13.5058C8.44141 13.6819 8.68724 13.7699 8.93508 13.7459C9.18266 13.7218 9.40641 13.5885 9.54541 13.3822L13.1912 7.96548C13.4482 7.58378 13.3474 7.06613 12.9658 6.80907Z"
         fill="currentColor"
-      />
-    </svg>
-  );
-}
-
-function CircularSpinnerIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 16 16"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}>
-      <path
-        d="M13.6668 8C13.6668 11.1296 11.1298 13.6667 8.00016 13.6667C4.87055 13.6667 2.3335 11.1296 2.3335 8C2.3335 4.87039 4.87055 2.33334 8.00016 2.33334C11.1298 2.33334 13.6668 4.87039 13.6668 8Z"
-        stroke="currentColor"
-        strokeOpacity="0.3"
-        strokeWidth="3"
-      />
-      <path
-        d="M13.5787 9C13.1642 11.3281 11.3281 13.1642 9 13.5787"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
       />
     </svg>
   );
