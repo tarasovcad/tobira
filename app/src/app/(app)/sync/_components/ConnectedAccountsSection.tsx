@@ -7,16 +7,14 @@ import {MoreHorizontalIcon} from "lucide-react";
 import {motion} from "motion/react";
 import {cn} from "@/lib/utils";
 import {Button} from "@/components/ui/coss/button";
-import {Badge} from "@/components/ui/coss/badge";
 import {Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator} from "@/components/ui/coss/menu";
 import {Tabs, TabsList, TabsTab} from "@/components/ui/coss/tabs";
-import {Tooltip, TooltipPopup, TooltipProvider, TooltipTrigger} from "@/components/ui/coss/tooltip";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/coss/input-group";
 import {getProviderByName, getProviderImage} from "../_lib/sync-providers";
-import {syncModeLabel, SyncModeTooltipContent, type SyncMode} from "./SyncModeTooltipContent";
+import type {SyncMode} from "./SyncModeTooltipContent";
 
 export type ConnectionMode = SyncMode;
-type AccountModeFilter = "all" | "automatic" | "once";
+type ConnectionFilter = "all" | "browsers" | "social" | "needs-attention";
 const OVERVIEW_ROW_LIMIT = 10;
 
 export type ConnectedAccount = {
@@ -26,15 +24,18 @@ export type ConnectedAccount = {
   mode: ConnectionMode;
   lastSync: string;
   itemsImported: number;
+  needsAttention?: boolean;
 };
 
 function getProviderData(name: string) {
   return getProviderByName(name);
 }
 
-function matchesAccountFilter(account: ConnectedAccount, filter: AccountModeFilter) {
+function matchesAccountFilter(account: ConnectedAccount, filter: ConnectionFilter) {
   if (filter === "all") return true;
-  return account.mode === filter;
+  if (filter === "needs-attention") return account.needsAttention === true;
+
+  return getProviderData(account.provider)?.category === filter;
 }
 
 function matchesAccountQuery(account: ConnectedAccount, rawQuery: string) {
@@ -43,18 +44,10 @@ function matchesAccountQuery(account: ConnectedAccount, rawQuery: string) {
   return [
     account.provider,
     account.account,
-    syncModeLabel(account.mode),
     account.lastSync,
     String(account.itemsImported),
     formatAccountItemCount(account.itemsImported),
   ].some((value) => value.toLowerCase().includes(query));
-}
-
-function modeBadgeClass(mode: ConnectionMode): string {
-  if (mode === "automatic") {
-    return "border-indigo-200/50 bg-indigo-500/10 text-indigo-800/85 dark:border-indigo-800/40 dark:bg-indigo-400/10 dark:text-indigo-300/85";
-  }
-  return "border-teal-200/50 bg-teal-500/10 text-teal-800/85 dark:border-teal-800/40 dark:bg-teal-400/10 dark:text-teal-300/85";
 }
 
 function formatAccountItemCount(count: number): string {
@@ -63,7 +56,7 @@ function formatAccountItemCount(count: number): string {
 
 export function ConnectedAccountsSection({initialAccounts}: {initialAccounts: ConnectedAccount[]}) {
   const [collapsed, setCollapsed] = useState(false);
-  const [selectedFilter, setSelectedFilter] = useState<AccountModeFilter>("all");
+  const [selectedFilter, setSelectedFilter] = useState<ConnectionFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredAccounts = useMemo(
@@ -106,7 +99,7 @@ export function ConnectedAccountsSection({initialAccounts}: {initialAccounts: Co
               fill="currentColor"
             />
           </motion.svg>
-          Connected accounts
+          Connections
           <span className="text-muted-foreground/90 ml-1 font-medium tracking-wide">
             ({initialAccounts.length})
           </span>
@@ -129,16 +122,19 @@ export function ConnectedAccountsSection({initialAccounts}: {initialAccounts: Co
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <Tabs
               value={selectedFilter}
-              onValueChange={(value) => setSelectedFilter(value as AccountModeFilter)}>
+              onValueChange={(value) => setSelectedFilter(value as ConnectionFilter)}>
               <TabsList variant="underline" className="flex-wrap">
                 <TabsTab value="all" className="hit-area-2">
                   All
                 </TabsTab>
-                <TabsTab value="automatic" className="hit-area-2">
-                  Auto-sync
+                <TabsTab value="browsers" className="hit-area-2">
+                  Browsers
                 </TabsTab>
-                <TabsTab value="once" className="hit-area-2">
-                  Import
+                <TabsTab value="social" className="hit-area-2">
+                  Social
+                </TabsTab>
+                <TabsTab value="needs-attention" className="hit-area-2">
+                  Needs attention
                 </TabsTab>
               </TabsList>
             </Tabs>
@@ -178,11 +174,9 @@ export function ConnectedAccountsSection({initialAccounts}: {initialAccounts: Co
                 : "No accounts match your filters."}
             </p>
           ) : (
-            <TooltipProvider delay={150}>
-              {visibleAccounts.map((account) => (
-                <ConnectedAccountRow key={account.id} account={account} />
-              ))}
-            </TooltipProvider>
+            visibleAccounts.map((account) => (
+              <ConnectedAccountRow key={account.id} account={account} />
+            ))
           )}
 
           {hasMoreAccounts ? (
@@ -207,9 +201,9 @@ function ConnectedAccountRow({account}: {account: ConnectedAccount}) {
   return (
     <div className="border-border/80 hover:bg-muted/80 group relative -mx-4 flex items-center gap-3 border-b px-4 py-2.5 pr-12 transition-none! last:border-b-0">
       <Link
-        href="/sync"
+        href={`/sync/connections/${account.id}`}
         className="absolute inset-0 outline-none focus-visible:ring-0! focus-visible:outline-none"
-        aria-label={`View ${account.provider} ${account.account}`}
+        aria-label={`View ${account.provider}${account.account ? ` ${account.account}` : ""}`}
       />
       <div className="flex min-w-0 flex-1 items-center gap-3">
         {providerData && providerImage ? (
@@ -226,36 +220,11 @@ function ConnectedAccountRow({account}: {account: ConnectedAccount}) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
             <span className="text-foreground text-sm font-medium">{account.provider}</span>
-            <span className="text-muted-foreground text-sm">{account.account}</span>
+            {account.account ? (
+              <span className="text-muted-foreground text-sm">{account.account}</span>
+            ) : null}
           </div>
         </div>
-      </div>
-
-      <div className="relative z-10 hidden shrink-0 items-center sm:flex">
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Badge
-                variant="outline"
-                size="md"
-                className={cn(
-                  "hit-area-2 hit-area-y-4 cursor-pointer font-normal",
-                  modeBadgeClass(account.mode),
-                )}
-              />
-            }>
-            {syncModeLabel(account.mode)}
-          </TooltipTrigger>
-          <TooltipPopup
-            sideOffset={6}
-            size="md"
-            className={cn(
-              "shadow-none!",
-              account.mode == "automatic" ? "max-w-[260px]" : "max-w-[230px]",
-            )}>
-            <SyncModeTooltipContent mode={account.mode} />
-          </TooltipPopup>
-        </Tooltip>
       </div>
 
       <div className="text-muted-foreground hidden min-w-[90px] shrink-0 text-right text-sm md:block">

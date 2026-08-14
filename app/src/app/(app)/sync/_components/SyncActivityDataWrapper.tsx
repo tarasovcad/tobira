@@ -23,7 +23,7 @@ export const SyncActivityDataWrapper = ({userId}: {userId: string}) => {
   return <SyncActivitySection initialActivity={getFakeSyncActivity()} />;
 };
 
-function getFakeSyncActivity(): SyncActivityItem[] {
+export function getFakeSyncActivity(): SyncActivityItem[] {
   const now = Date.now();
   const minutesAgo = (minutes: number) => new Date(now - minutes * 60_000).toISOString();
 
@@ -40,6 +40,32 @@ function getFakeSyncActivity(): SyncActivityItem[] {
       summary: "Sync in progress",
       details: "Scanning and importing items. New items will appear as the run continues.",
       color: "#FF0000",
+    },
+    {
+      id: "fake_sync_chrome_tabs_running",
+      accountId: "acc_4",
+      provider: "Chrome",
+      account: "Open tabs",
+      status: "running",
+      time: minutesAgo(3),
+      duration: "Live",
+      items: "36 checked",
+      summary: "Import in progress",
+      details: "Scanning open tabs and checking them for duplicates.",
+      color: "#4285F4",
+    },
+    {
+      id: "fake_review_1",
+      accountId: "acc_4",
+      provider: "Chrome",
+      account: "Bookmarks",
+      status: "needs-review",
+      time: minutesAgo(8),
+      duration: "Awaiting review",
+      items: "248 found",
+      summary: "Ready for review",
+      details: "Choose which bookmarks to add to your Tobira library.",
+      color: "#4285F4",
     },
     {
       id: "fake_sync_2",
@@ -73,11 +99,50 @@ function getFakeSyncActivity(): SyncActivityItem[] {
       provider: "Chrome",
       account: "Bookmarks",
       status: "success",
-      time: minutesAgo(95),
+      time: minutesAgo(12),
       duration: "18s",
       items: "64 imported",
       summary: "Import completed",
       details: "64 items imported, 7 duplicates skipped.",
+      color: "#4285F4",
+    },
+    {
+      id: "fake_sync_chrome_reading_list",
+      accountId: "acc_4",
+      provider: "Chrome",
+      account: "Reading list",
+      status: "success",
+      time: minutesAgo(210),
+      duration: "12s",
+      items: "18 imported",
+      summary: "Import completed",
+      details: "18 reading list items imported, 2 duplicates skipped.",
+      color: "#4285F4",
+    },
+    {
+      id: "fake_sync_4_issue",
+      accountId: "acc_4",
+      provider: "Chrome",
+      account: "Bookmarks",
+      status: "warning",
+      time: minutesAgo(2_880),
+      duration: "21s",
+      items: "31 imported",
+      summary: "Partial import",
+      details: "31 items imported, 3 skipped, 2 failed.",
+      color: "#4285F4",
+    },
+    {
+      id: "fake_sync_chrome_tabs_error",
+      accountId: "acc_4",
+      provider: "Chrome",
+      account: "Open tabs",
+      status: "error",
+      time: minutesAgo(4_500),
+      duration: "6s",
+      items: "9 failed",
+      summary: "Import failed",
+      details: "Chrome closed before Tobira could finish importing the selected tabs.",
       color: "#4285F4",
     },
     {

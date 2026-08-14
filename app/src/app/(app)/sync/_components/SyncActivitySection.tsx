@@ -11,8 +11,8 @@ import {Tabs, TabsList, TabsTab} from "@/components/ui/coss/tabs";
 import {getProviderByName, getProviderImage} from "../_lib/sync-providers";
 import {CircularSpinnerIcon} from "./SyncActivityIcons";
 
-export type SyncActivityStatus = "success" | "running" | "warning" | "error";
-type SyncActivityTag = "all" | "success" | "error" | "warning" | "info";
+export type SyncActivityStatus = "success" | "running" | "needs-review" | "warning" | "error";
+type SyncActivityTag = "all" | "completed" | "running" | "needs-review" | "issues";
 const OVERVIEW_ROW_LIMIT = 10;
 
 export type SyncActivityItem = {
@@ -86,6 +86,25 @@ function CircleXIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
+function NeedsReviewIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}>
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M10 3.33333C13.1194 3.33336 16.1635 5.13396 18.2622 8.579C18.7928 9.45 18.7928 10.55 18.2622 11.421C16.1635 14.8661 13.1194 16.6667 10 16.6666C6.88055 16.6666 3.8364 14.866 1.73778 11.4209C1.2072 10.5499 1.20719 9.44991 1.73779 8.57891C3.8364 5.13387 6.88055 3.33331 10 3.33333ZM6.97914 10C6.97914 8.33164 8.33161 6.97917 10 6.97917C11.6683 6.97917 13.0208 8.33164 13.0208 10C13.0208 11.6683 11.6683 13.0208 10 13.0208C8.33161 13.0208 6.97914 11.6683 6.97914 10Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
 function getSyncActivityTimestamp(time: string) {
   const normalized = time.replace(" ", "T").replace(/\+00$/, "Z");
   const parsed = Date.parse(normalized);
@@ -105,7 +124,8 @@ function getProviderIcon(provider: string): {src: string; invertOnDark?: boolean
 
 function matchesSyncTag(item: SyncActivityItem, tag: SyncActivityTag) {
   if (tag === "all") return true;
-  if (tag === "info") return item.status === "running";
+  if (tag === "completed") return item.status === "success";
+  if (tag === "issues") return item.status === "warning" || item.status === "error";
   return item.status === tag;
 }
 
@@ -183,7 +203,7 @@ export function SyncActivitySection({initialActivity}: {initialActivity: SyncAct
               fill="currentColor"
             />
           </motion.svg>
-          Sync activity
+          Recent syncs
           <span className="text-muted-foreground/90 ml-1 font-medium tracking-wide">
             ({initialActivity.length})
           </span>
@@ -214,17 +234,17 @@ export function SyncActivitySection({initialActivity}: {initialActivity: SyncAct
                   <TabsTab value="all" className="hit-area-2">
                     All
                   </TabsTab>
-                  <TabsTab value="success" className="hit-area-2">
-                    Success
+                  <TabsTab value="completed" className="hit-area-2">
+                    Completed
                   </TabsTab>
-                  <TabsTab value="error" className="hit-area-2">
-                    Errors
+                  <TabsTab value="running" className="hit-area-2">
+                    Running
                   </TabsTab>
-                  <TabsTab value="warning" className="hit-area-2">
-                    Warnings
+                  <TabsTab value="needs-review" className="hit-area-2">
+                    Needs review
                   </TabsTab>
-                  <TabsTab value="info" className="hit-area-2">
-                    Info
+                  <TabsTab value="issues" className="hit-area-2">
+                    Issues
                   </TabsTab>
                 </TabsList>
               </Tabs>
@@ -233,8 +253,8 @@ export function SyncActivitySection({initialActivity}: {initialActivity: SyncAct
                 <InputGroupInput
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  aria-label="Search sync activity"
-                  placeholder="Search sync activity"
+                  aria-label="Search recent syncs"
+                  placeholder="Search recent syncs"
                   type="search"
                   autoComplete="off"
                 />
@@ -260,8 +280,8 @@ export function SyncActivitySection({initialActivity}: {initialActivity: SyncAct
             {totalCount === 0 ? (
               <p className="text-muted-foreground py-8 text-center text-sm">
                 {initialActivity.length === 0
-                  ? "No sync activity yet"
-                  : "No sync activity matches your filters."}
+                  ? "No recent syncs yet"
+                  : "No recent syncs match your filters."}
               </p>
             ) : null}
 
@@ -285,47 +305,88 @@ export function SyncActivitySection({initialActivity}: {initialActivity: SyncAct
   );
 }
 
-function SyncActivityRow({item}: {item: SyncActivityItem}) {
+export function SyncActivityRow({
+  item,
+  showProviderIcon = true,
+}: {
+  item: SyncActivityItem;
+  showProviderIcon?: boolean;
+}) {
   const providerIcon = getProviderIcon(item.provider);
   const itemLabelMatch = item.items.match(/^([\d,]+)\s+(.+)$/);
   const itemCount = itemLabelMatch?.[1] ?? "";
   const itemLabel = itemLabelMatch?.[2] ?? item.items;
+  const href =
+    item.status === "needs-review" ? `/sync/reviews/${item.id}` : `/sync/activity/${item.id}`;
+  const connectionLabel = [item.provider, item.account].filter(Boolean).join(" ");
+  const rowLabel = `${connectionLabel}: ${item.summary}. ${item.items}. ${formatCompactTimeRelative(item.time)}`;
 
   return (
-    <Link
-      href={`/sync/activity/${item.id}`}
-      aria-label={`${item.provider} ${item.account}: ${item.summary}. ${item.items}. ${formatCompactTimeRelative(item.time)}`}
-      className="border-border/80 hover:bg-muted/80 focus-visible:ring-ring -mx-4 grid min-h-10 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b px-4 py-2.5 transition-none! outline-none last:border-b-0 focus-visible:ring-2 focus-visible:ring-inset sm:grid-cols-[minmax(0,1fr)_8rem_5rem]">
-      <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-3">
-        {providerIcon ? (
-          <Image
-            src={providerIcon.src}
-            alt=""
-            width={20}
-            height={20}
-            className={cn("shrink-0", providerIcon.invertOnDark && "dark:invert")}
-          />
-        ) : (
-          <div className="size-5 shrink-0" aria-hidden />
-        )}
+    <div
+      className={cn(
+        "border-border/80 hover:bg-muted/80 focus-within:bg-muted/80 relative -mx-4 grid min-h-10 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b px-4 transition-none! last:border-b-0 sm:grid-cols-[minmax(0,1fr)_8rem_5rem]",
+        item.status === "needs-review" ? "py-2" : "py-2.5",
+      )}>
+      <Link
+        href={href}
+        aria-label={rowLabel}
+        className="focus-visible:ring-ring absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-inset"
+      />
+
+      <div className="pointer-events-none col-start-1 row-start-1 flex min-w-0 items-center gap-3">
+        {showProviderIcon ? (
+          providerIcon ? (
+            <Image
+              src={providerIcon.src}
+              alt=""
+              width={20}
+              height={20}
+              className={cn("shrink-0", providerIcon.invertOnDark && "dark:invert")}
+            />
+          ) : (
+            <div className="size-5 shrink-0" aria-hidden />
+          )
+        ) : null}
 
         <ActivityStatusIcon status={item.status} />
 
         <div className="flex min-w-0 items-center gap-1.5 text-sm">
           <span className="text-foreground truncate font-medium">{item.provider}</span>
-          <span className="text-muted-foreground truncate">{item.account}</span>
+          {item.account ? (
+            <span className="text-muted-foreground truncate">{item.account}</span>
+          ) : null}
         </div>
       </div>
 
-      <span className="text-muted-foreground col-start-1 row-start-2 ml-14 grid w-32 grid-cols-[4rem_minmax(0,1fr)] gap-x-1 text-sm sm:col-start-2 sm:row-start-1 sm:ml-0 sm:w-full">
+      <span
+        className={cn(
+          "text-muted-foreground pointer-events-none col-start-1 row-start-2 grid w-32 grid-cols-[4rem_minmax(0,1fr)] gap-x-1 text-sm sm:col-start-2 sm:row-start-1 sm:ml-0 sm:w-full",
+          showProviderIcon ? "ml-14" : "ml-8",
+        )}>
         <span className="text-right tabular-nums">{itemCount}</span>
         <span className="truncate">{itemLabel}</span>
       </span>
 
-      <span className="text-muted-foreground col-start-2 row-start-1 shrink-0 text-right text-sm tabular-nums sm:col-start-3">
-        {formatCompactTimeRelative(item.time)}
-      </span>
-    </Link>
+      {item.status === "needs-review" ? (
+        <Button
+          variant="outline"
+          size="xs"
+          className="text-sm!"
+          render={
+            <Link
+              href={href}
+              aria-label={`Review ${item.provider} ${item.account}`}
+              className="relative z-10 col-start-2 row-start-1 justify-self-end sm:col-start-3"
+            />
+          }>
+          Review
+        </Button>
+      ) : (
+        <span className="text-muted-foreground pointer-events-none col-start-2 row-start-1 shrink-0 text-right text-sm tabular-nums sm:col-start-3">
+          {formatCompactTimeRelative(item.time)}
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -341,6 +402,10 @@ function ActivityStatusIcon({status}: {status: SyncActivityStatus}) {
         aria-hidden
       />
     );
+  }
+
+  if (status === "needs-review") {
+    return <NeedsReviewIcon className="text-highlight size-5 shrink-0" aria-hidden />;
   }
 
   if (status === "warning") {

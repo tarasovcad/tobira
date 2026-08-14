@@ -8,6 +8,14 @@ export function syncModeLabel(mode: SyncMode): string {
   return mode === "automatic" ? "Auto-sync" : "Import";
 }
 
+export function syncModeBadgeClass(mode: SyncMode): string {
+  if (mode === "automatic") {
+    return "border-indigo-200/50 bg-indigo-500/10 text-indigo-800/85 dark:border-indigo-800/40 dark:bg-indigo-400/10 dark:text-indigo-300/85";
+  }
+
+  return "border-teal-200/50 bg-teal-500/10 text-teal-800/85 dark:border-teal-800/40 dark:bg-teal-400/10 dark:text-teal-300/85";
+}
+
 export function SyncModeTooltipContent({mode}: {mode: SyncMode}) {
   const isAutoSync = mode === "automatic";
 
