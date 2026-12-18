@@ -33,7 +33,7 @@ const SyncPage = async () => {
       <div className="mb-16">
         <PageHeader
           title="Sync"
-          description="Connect outside services and bring your saved content into Tobira. Imported items are organized alongside everything else."
+          description="Connect your favorite services, discover saved content, and review what gets added to Tobira."
         />
         <Suspense fallback={<SyncStatsSkeleton />}>
           <SyncStats userId={data.user.id} />

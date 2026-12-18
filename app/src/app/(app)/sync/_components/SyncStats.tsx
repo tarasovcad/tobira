@@ -17,13 +17,13 @@ export const SyncStats = ({userId}: {userId: string}) => {
 
   return (
     <div className="border-border mt-4 flex items-center gap-5.5 border-t pt-4">
-      <Stat label="Connected accounts" value="0" />
+      <Stat label="Connections" value="8" />
       <div className="bg-border h-7 w-px" aria-hidden />
-      <Stat label="Imported items" value="0" />
+      <Stat label="Awaiting review" value="12" />
       <div className="bg-border h-7 w-px" aria-hidden />
-      <Stat label="Last sync" value="Never" />
+      <Stat label="Imported" value="1,247" />
       <div className="bg-border h-7 w-px" aria-hidden />
-      <Stat label="Need attention" value="0" />
+      <Stat label="Issues" value="3" />
     </div>
   );
 };

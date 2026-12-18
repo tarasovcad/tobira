@@ -22,7 +22,6 @@ export function SyncModeTooltipContent({mode}: {mode: SyncMode}) {
   return (
     <span className="flex items-start gap-2 py-0.5">
       <span
-        aria-hidden
         className={cn(
           "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-[6px]",
           isAutoSync

@@ -37,7 +37,7 @@ export function BrowserSyncSetupSheet({userId}: {userId?: string | null}) {
     (state) => state.preferences.defaultCollectionId,
   );
   const bookmarkFolders = useBrowserSetupStore((state) => state.bookmarkFolders);
-  const [currentStep, setCurrentStep] = useState<BrowserSetupStep>(3);
+  const [currentStep, setCurrentStep] = useState<BrowserSetupStep>(1);
   const resetTimeoutRef = useRef<number | null>(null);
   const hasValidFolderSelection = selectedFolderIds.some((id) =>
     bookmarkFolders.some((folder) => folder.id === id && folder.directCount > 0),
